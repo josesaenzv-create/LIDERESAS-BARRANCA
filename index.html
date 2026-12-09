@@ -249,7 +249,10 @@
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <h2 id="left-album-title" class="text-sm font-bold text-white truncate">Galería</h2>
-              <p id="left-album-count" class="text-[11px] text-slate-400">0 elementos</p>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <p id="left-album-count" class="text-[11px] text-slate-400">0 elementos</p>
+                <button id="gallery-cache-pill" type="button" onclick="clearLocalMediaCache()" title="Fotos de Drive guardadas en caché local (clic para liberar espacio)" class="hidden px-1.5 py-0.5 rounded-md text-[9.5px] font-bold bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/25">💾 0 offline</button>
+              </div>
             </div>
             <div class="flex items-center gap-1 bg-[#151d32] p-1 rounded-lg border border-slate-800">
               <button id="btn-grid-2col" onclick="setGalleryCols(2)" title="2 columnas" class="p-1.5 rounded-md bg-violet-600 text-white"><i data-lucide="layout-grid" class="w-3.5 h-3.5"></i></button>
@@ -276,28 +279,33 @@
             <button class="gal-subtab py-1 rounded-lg text-[10.5px] font-semibold text-slate-400 hover:text-white" data-sub="edited" onclick="setGallerySubFilter('edited')">Edit.</button>
           </div>
 
-          <!-- CAJAS DE EDICIÓN EN BLOQUE -->
-          <div class="rounded-xl bg-[#0a0f1c] border border-slate-800/90 p-2 space-y-2">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                <i data-lucide="package" class="w-3 h-3 text-violet-400"></i>
-                <span>Cajas (Bloques)</span>
-              </span>
-              <div class="flex items-center gap-1">
-                <button onclick="autoGroupBoxesByOrientation()" title="Crear cajas automáticas de Horizontales y Verticales" class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500/15 border border-sky-500/35 text-sky-300 hover:bg-sky-500/25">Auto H/V</button>
-                <button onclick="openNewBoxModal()" title="Crear nueva caja de edición" class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-violet-600/25 border border-violet-500/40 text-violet-200 hover:bg-violet-600/40">+ Caja</button>
+          <!-- CAJAS DE EDICIÓN EN BLOQUE (Desplegable limpio) -->
+          <div class="space-y-1.5">
+            <details id="boxes-accordion" class="group rounded-xl bg-[#0a0f1c] border border-slate-800/90 overflow-hidden">
+              <summary class="px-2.5 py-1.5 cursor-pointer select-none flex items-center justify-between gap-1 list-none">
+                <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                  <i data-lucide="package" class="w-3.5 h-3.5 text-violet-400"></i>
+                  <span>Cajas (Bloques)</span>
+                </span>
+                <span class="text-slate-400 text-xs transition group-open:rotate-180">▾</span>
+              </summary>
+              <div class="px-2 pb-2 pt-1 space-y-2 border-t border-slate-800/70">
+                <div class="flex items-center gap-1">
+                  <button onclick="autoGroupBoxesByOrientation()" title="Crear cajas automáticas de Horizontales y Verticales" class="flex-1 py-1 rounded-md text-[10px] font-semibold bg-sky-500/15 border border-sky-500/35 text-sky-300 hover:bg-sky-500/25">Auto H/V</button>
+                  <button onclick="openNewBoxModal()" title="Crear nueva caja de edición" class="flex-1 py-1 rounded-md text-[10px] font-semibold bg-violet-600/25 border border-violet-500/40 text-violet-200 hover:bg-violet-600/40">+ Nueva Caja</button>
+                </div>
+                <div id="boxes-pill-bar" class="flex items-center gap-1 flex-wrap"></div>
+                <div id="box-send-bar" class="flex items-center gap-1">
+                  <select id="box-target-select" onchange="if(this.value==='__new__'){this.value='';openNewBoxModal();}" class="flex-1 min-w-0 rounded-lg bg-[#151d32] border border-slate-700/80 px-2 py-1 text-[10.5px] text-slate-200 focus:outline-none focus:border-violet-500">
+                    <option value="">Elegir caja destino...</option>
+                  </select>
+                  <button id="btn-send-to-box" onclick="sendToSelectedBox()" title="Enviar fotos marcadas (o la foto actual) a la caja" class="btn-pill px-2 py-1 text-[10.5px] bg-violet-600 hover:bg-violet-500 text-white shrink-0">
+                    <i data-lucide="package-plus" class="w-3 h-3"></i>
+                    <span id="label-send-box">Enviar</span>
+                  </button>
+                </div>
               </div>
-            </div>
-            <div id="boxes-pill-bar" class="flex items-center gap-1 flex-wrap"></div>
-            <div id="box-send-bar" class="flex items-center gap-1">
-              <select id="box-target-select" onchange="if(this.value==='__new__'){this.value='';openNewBoxModal();}" class="flex-1 min-w-0 rounded-lg bg-[#151d32] border border-slate-700/80 px-2 py-1 text-[10.5px] text-slate-200 focus:outline-none focus:border-violet-500">
-                <option value="">Elegir caja destino...</option>
-              </select>
-              <button id="btn-send-to-box" onclick="sendToSelectedBox()" title="Enviar fotos marcadas (o la foto actual) a la caja" class="btn-pill px-2 py-1 text-[10.5px] bg-violet-600 hover:bg-violet-500 text-white shrink-0">
-                <i data-lucide="package-plus" class="w-3 h-3"></i>
-                <span id="label-send-box">Enviar</span>
-              </button>
-            </div>
+            </details>
             <div id="active-box-banner" class="hidden rounded-lg bg-[#151d32] border border-violet-500/40 p-2 space-y-1.5">
               <div class="flex items-center justify-between gap-1">
                 <div class="flex items-center gap-1.5 min-w-0">
@@ -329,51 +337,70 @@
 
       <!-- CENTER PANEL: TRUE WYSIWYG 1:1 HiDPI CANVAS STAGE -->
       <main class="panel-shell flex flex-col min-h-0 overflow-hidden">
-        <!-- Toolbar -->
-        <div class="px-3.5 py-2.5 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-[#101729]">
-          <div class="flex items-center gap-1 bg-[#090d18] p-1 rounded-xl border border-slate-800">
-            <button onclick="document.getElementById('editor-grid').classList.toggle('show-left-drawer')" title="Mostrar/Ocultar Galería en Tablet" class="lg:hidden px-2 py-1 rounded-lg text-xs font-semibold bg-[#18223a] text-violet-300 mr-1">Fotos</button>
-            <button class="aspect-btn px-2 py-1 rounded-lg text-xs font-semibold bg-violet-600 text-white" data-aspect="original" onclick="setAspect('original')">Original</button>
-            <button class="aspect-btn px-2 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white" data-aspect="1:1" onclick="setAspect('1:1')">1:1</button>
-            <button class="aspect-btn px-2 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white" data-aspect="4:5" onclick="setAspect('4:5')">4:5</button>
-            <button class="aspect-btn px-2 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white" data-aspect="9:16" onclick="setAspect('9:16')">9:16</button>
-            <button class="aspect-btn px-2 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white" data-aspect="16:9" onclick="setAspect('16:9')">16:9</button>
-          </div>
-
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button onclick="autoAlignFooterLogos()" title="Auto-alinear logos al pie" class="btn-pill px-2.5 py-1.5 text-xs bg-violet-500/15 border border-violet-500/40 text-violet-200 hover:bg-violet-500/25">
-              <i data-lucide="align-horizontal-distribute-center" class="w-3.5 h-3.5"></i>
-              <span class="hidden 2xl:inline">Alinear pie</span>
-            </button>
-            <button id="btn-eyedropper" onclick="toggleEyedropper()" title="Cuentagotas: extrae color exacto de la foto" class="p-2 rounded-xl bg-[#18223a] border border-slate-700 text-slate-200 hover:border-cyan-400">
-              <i data-lucide="pipette" class="w-3.5 h-3.5 text-cyan-400"></i>
-            </button>
-            <button id="btn-privacy-tool" onclick="togglePrivacyBrush()" title="Pincel de privacidad (desenfocar/pixelar rostros o placas)" class="p-2 rounded-xl bg-[#18223a] border border-slate-700 text-slate-200 hover:border-pink-400">
-              <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-pink-400"></i>
-            </button>
-            <button id="btn-compare" onclick="toggleCompareBeforeAfter()" title="Comparador dividido Antes / Después" class="btn-pill px-2.5 py-1.5 text-xs bg-[#18223a] border border-slate-700 text-slate-200 hover:border-amber-400/60">
-              <i data-lucide="split-square-horizontal" class="w-3.5 h-3.5 text-amber-400"></i>
-              <span class="hidden xl:inline">Antes/Después</span>
-            </button>
-
-            <div class="flex items-center gap-0.5 bg-[#090d18] p-1 rounded-xl border border-slate-800">
-              <button onclick="setViewerZoom(state.viewerZoom - 25)" title="Alejar vista" class="p-1 rounded-lg text-slate-300 hover:bg-slate-800"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
-              <button id="btn-viewer-zoom-label" onclick="setViewerZoom(100)" title="Restablecer vista" class="px-1.5 py-0.5 rounded-lg text-[11px] font-bold text-slate-200 hover:bg-slate-800 min-w-[46px] text-center">Ajustar</button>
-              <button onclick="setViewerZoom(state.viewerZoom + 25)" title="Acercar vista (HD)" class="p-1 rounded-lg text-slate-300 hover:bg-slate-800"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
+        <!-- Slim Anti-Accidental-Tap Toolbar + Collapsible Tools Drawer -->
+        <div class="border-b border-slate-800/80 shrink-0 bg-[#101729]">
+          <div class="px-3 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button onclick="document.getElementById('editor-grid').classList.toggle('show-left-drawer')" title="Mostrar/Ocultar Galería en Tablet" class="lg:hidden btn-pill px-2.5 py-1.5 text-xs bg-[#18223a] border border-violet-500/40 text-violet-200">
+                <i data-lucide="images" class="w-3.5 h-3.5"></i><span>Fotos</span>
+              </button>
+              <button id="btn-toggle-canvas-tools" onclick="toggleCanvasToolsDrawer()" title="Desplegar herramientas de encuadre, giro y extras" class="btn-pill px-3 py-1.5 text-xs bg-[#18223a] border border-slate-700 text-slate-100 hover:border-violet-500">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-violet-400"></i>
+                <span>Herramientas</span>
+                <i id="icon-tools-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+              </button>
+              <button onclick="undo()" title="Deshacer último cambio" class="p-1.5 rounded-xl bg-[#18223a] border border-slate-700 text-slate-200 hover:border-violet-500"><i data-lucide="undo-2" class="w-3.5 h-3.5"></i></button>
             </div>
 
-            <button id="btn-focus-mode" onclick="toggleFocusMode()" title="Pantalla completa del visor" class="p-2 rounded-xl bg-[#18223a] border border-slate-700 text-slate-200 hover:border-violet-500">
-              <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-violet-400"></i>
-            </button>
-            <button onclick="rotatePhoto90()" title="Rotar 90°" class="p-2 rounded-xl bg-[#18223a] border border-slate-700 text-slate-200 hover:border-violet-500"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i></button>
-            <button onclick="resetCurrentPhotoEdits()" title="Restablecer edición" class="p-2 rounded-xl bg-[#18223a] border border-slate-700 text-rose-300 hover:border-rose-500"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+            <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-0.5 bg-[#090d18] p-1 rounded-xl border border-slate-800">
+                <button onclick="setViewerZoom(state.viewerZoom - 25)" title="Alejar vista" class="p-1 rounded-lg text-slate-300 hover:bg-slate-800"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
+                <button id="btn-viewer-zoom-label" onclick="setViewerZoom(100)" title="Restablecer vista" class="px-1.5 py-0.5 rounded-lg text-[11px] font-bold text-slate-200 hover:bg-slate-800 min-w-[46px] text-center">Ajustar</button>
+                <button onclick="setViewerZoom(state.viewerZoom + 25)" title="Acercar vista (HD)" class="p-1 rounded-lg text-slate-300 hover:bg-slate-800"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
+              </div>
+              <button id="btn-focus-mode" onclick="toggleFocusMode()" title="Pantalla completa del visor" class="p-2 rounded-xl bg-[#18223a] border border-slate-700 text-slate-200 hover:border-violet-500">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-violet-400"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Desplegable de Herramientas (oculto por defecto para evitar toques accidentales en tablet) -->
+          <div id="canvas-tools-drawer" class="hidden px-3 pb-2.5 pt-1.5 border-t border-slate-800/70 bg-[#0b1020] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1 bg-[#090d18] p-1 rounded-xl border border-slate-800">
+              <button class="aspect-btn px-2 py-1 rounded-lg text-xs font-semibold bg-violet-600 text-white" data-aspect="original" onclick="setAspect('original')">Original</button>
+              <button class="aspect-btn px-2 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white" data-aspect="1:1" onclick="setAspect('1:1')">1:1</button>
+              <button class="aspect-btn px-2 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white" data-aspect="4:5" onclick="setAspect('4:5')">4:5</button>
+              <button class="aspect-btn px-2 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white" data-aspect="9:16" onclick="setAspect('9:16')">9:16</button>
+              <button class="aspect-btn px-2 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white" data-aspect="16:9" onclick="setAspect('16:9')">16:9</button>
+            </div>
+
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button onclick="autoAlignFooterLogos()" title="Auto-alinear logos al pie" class="btn-pill px-2.5 py-1.5 text-xs bg-violet-500/15 border border-violet-500/40 text-violet-200 hover:bg-violet-500/25">
+                <i data-lucide="align-horizontal-distribute-center" class="w-3.5 h-3.5"></i><span>Alinear pie</span>
+              </button>
+              <button id="btn-eyedropper" onclick="toggleEyedropper()" title="Cuentagotas: extrae color exacto" class="btn-pill px-2.5 py-1.5 text-xs bg-[#18223a] border border-slate-700 text-slate-200 hover:border-cyan-400">
+                <i data-lucide="pipette" class="w-3.5 h-3.5 text-cyan-400"></i><span>Color</span>
+              </button>
+              <button id="btn-privacy-tool" onclick="togglePrivacyBrush()" title="Pincel de privacidad" class="btn-pill px-2.5 py-1.5 text-xs bg-[#18223a] border border-slate-700 text-slate-200 hover:border-pink-400">
+                <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-pink-400"></i><span>Privacidad</span>
+              </button>
+              <button id="btn-compare" onclick="toggleCompareBeforeAfter()" title="Comparador Antes / Después" class="btn-pill px-2.5 py-1.5 text-xs bg-[#18223a] border border-slate-700 text-slate-200 hover:border-amber-400/60">
+                <i data-lucide="split-square-horizontal" class="w-3.5 h-3.5 text-amber-400"></i><span>Antes/Después</span>
+              </button>
+              <button onclick="rotatePhoto90()" title="Rotar foto completa 90°" class="btn-pill px-2.5 py-1.5 text-xs bg-[#18223a] border border-slate-700 text-slate-200 hover:border-violet-500">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i><span>Girar 90°</span>
+              </button>
+              <button onclick="resetCurrentPhotoEdits()" title="Restablecer toda la edición de esta foto" class="btn-pill px-2.5 py-1.5 text-xs bg-rose-500/15 border border-rose-500/40 text-rose-200 hover:bg-rose-500/25">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i><span>Restablecer</span>
+              </button>
+            </div>
           </div>
         </div>
 
         <!-- Stage Canvas Wrapper -->
         <div id="canvas-dropzone" class="flex-1 min-h-0 relative flex items-center justify-center p-4 bg-[#070b14] overflow-auto">
           <div id="canvas-frame-wrap" class="relative inline-flex items-center justify-center checker-bg rounded-lg">
-            <canvas id="studio-canvas" class="block rounded-lg shadow-2xl shadow-black/80 ring-1 ring-white/10 cursor-default"></canvas>
+            <canvas id="studio-canvas" style="touch-action:none" class="block rounded-lg shadow-2xl shadow-black/80 ring-1 ring-white/10 cursor-default select-none"></canvas>
 
             <!-- Interactive Split Compare Overlay -->
             <div id="compare-slider-wrap" class="hidden absolute inset-0 pointer-events-none">
@@ -388,6 +415,26 @@
 
           <div id="tool-mode-banner" class="hidden absolute top-4 left-4 px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 text-xs font-extrabold shadow-lg pointer-events-none"></div>
           <div id="compare-badge" class="hidden absolute top-4 right-4 px-3 py-1 rounded-lg bg-amber-500/90 text-slate-950 text-[11px] font-extrabold shadow-lg pointer-events-none">COMPARACIÓN DIVIDIDA</div>
+          <!-- Barra Flotante de Capa Seleccionada (Tamaño, Giro, Orden y Eliminar en 1 toque) -->
+          <div id="layer-quick-bar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 px-2.5 py-1.5 rounded-2xl bg-[#0d1426]/95 border border-violet-500/50 shadow-2xl backdrop-blur-md flex items-center gap-1.5 max-w-[95%] flex-wrap justify-center">
+            <span id="lqb-name" class="text-[11px] font-bold text-violet-200 px-1.5 max-w-[130px] truncate">Capa</span>
+            <div class="h-4 w-px bg-slate-700"></div>
+            <button onclick="nudgeSelectedLayerScale(-5)" title="Achicar capa" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-xs font-extrabold text-white">−</button>
+            <span id="lqb-scale" class="text-[10.5px] font-mono text-slate-300 min-w-[34px] text-center">25%</span>
+            <button onclick="nudgeSelectedLayerScale(5)" title="Agrandar capa" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-xs font-extrabold text-white">+</button>
+            <div class="h-4 w-px bg-slate-700"></div>
+            <button onclick="nudgeSelectedLayerRotate(-15)" title="Girar izquierda 15°" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-xs font-bold text-amber-300">↺</button>
+            <button onclick="nudgeSelectedLayerRotate(0, true)" id="lqb-rot" title="Restablecer giro a 0°" class="text-[10.5px] font-mono text-slate-300 min-w-[32px] text-center hover:text-white">0°</button>
+            <button onclick="nudgeSelectedLayerRotate(15)" title="Girar derecha 15°" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-xs font-bold text-amber-300">↻</button>
+            <div class="h-4 w-px bg-slate-700"></div>
+            <button onclick="moveSelectedLayerOrder(-1)" title="Enviar detrás (ej. sombra detrás de logos)" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-[11px] font-bold text-sky-300">↓ Atrás</button>
+            <button onclick="moveSelectedLayerOrder(1)" title="Traer adelante" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-[11px] font-bold text-sky-300">↑ Adelante</button>
+            <div class="h-4 w-px bg-slate-700"></div>
+            <button onclick="deleteSelectedLayer()" title="Eliminar esta capa (sombra, logo, luz o texto)" class="btn-pill px-2.5 py-1 text-[11px] bg-rose-600 hover:bg-rose-500 text-white font-bold">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Eliminar</span>
+            </button>
+          </div>
+
           <div id="canvas-load-pill" class="hidden absolute bottom-4 right-4 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-violet-500/45 text-violet-200 text-xs font-semibold shadow-xl flex items-center gap-2 pointer-events-none">
             <span class="w-3 h-3 rounded-full border-2 border-violet-400 border-t-transparent animate-spin"></span>
             <span id="canvas-load-text">Cargando Original 1:1...</span>
@@ -435,31 +482,37 @@
           <!-- TAB 1: LOGOS -->
           <div id="dock-logos" class="dock-pane space-y-4">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-violet-300">Combos Rápidos</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-violet-300">Logos Oficiales</span>
               <button onclick="document.getElementById('custom-logo-input').click()" class="btn-pill px-3 py-1.5 text-xs bg-violet-600/20 border border-violet-500/50 text-violet-200 hover:bg-violet-600/35">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Subir PNG</span>
               </button>
               <input id="custom-logo-input" type="file" accept="image/png,image/webp,image/svg+xml" class="hidden" onchange="handleCustomLogoUpload(event)" />
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
-              <button onclick="applyLogoCombo('pie-blanco')" class="p-2.5 rounded-xl bg-[#151d32] border border-slate-700/70 hover:border-violet-500 text-left transition">
-                <div class="text-xs font-bold text-white">Pie Blanco Compacto</div>
-                <div class="text-[11px] text-slate-400">Sin eslogan + 4 aliados</div>
-              </button>
-              <button onclick="applyLogoCombo('pie-natural')" class="p-2.5 rounded-xl bg-[#151d32] border border-slate-700/70 hover:border-violet-500 text-left transition">
-                <div class="text-xs font-bold text-white">Pie Natural Compacto</div>
-                <div class="text-[11px] text-slate-400">Color original + aliados</div>
-              </button>
-              <button onclick="applyLogoCombo('pie-completo')" class="p-2.5 rounded-xl bg-[#151d32] border border-slate-700/70 hover:border-violet-500 text-left transition">
-                <div class="text-xs font-bold text-white">Pie Blanco Completo</div>
-                <div class="text-[11px] text-slate-400">Con eslogan oficial</div>
-              </button>
-              <button onclick="applyLogoCombo('solo-lideresas')" class="p-2.5 rounded-xl bg-[#151d32] border border-slate-700/70 hover:border-violet-500 text-left transition">
-                <div class="text-xs font-bold text-white">Solo Lideresas</div>
-                <div class="text-[11px] text-slate-400">Limpio en pie inferior</div>
-              </button>
-            </div>
+            <details open class="group rounded-2xl bg-[#141c31] border border-slate-800 overflow-hidden">
+              <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-200 list-none">
+                <span>⚡ Combos Rápidos (1 clic)</span>
+                <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+              </summary>
+              <div class="p-2.5 pt-1 grid grid-cols-2 gap-2 border-t border-slate-800/70">
+                <button onclick="applyLogoCombo('pie-blanco')" class="p-2 rounded-xl bg-[#0e1527] border border-slate-700/70 hover:border-violet-500 text-left transition">
+                  <div class="text-[11.5px] font-bold text-white">Pie Blanco</div>
+                  <div class="text-[10px] text-slate-400">Compacto + aliados</div>
+                </button>
+                <button onclick="applyLogoCombo('pie-natural')" class="p-2 rounded-xl bg-[#0e1527] border border-slate-700/70 hover:border-violet-500 text-left transition">
+                  <div class="text-[11.5px] font-bold text-white">Pie Natural</div>
+                  <div class="text-[10px] text-slate-400">Color original</div>
+                </button>
+                <button onclick="applyLogoCombo('pie-completo')" class="p-2 rounded-xl bg-[#0e1527] border border-slate-700/70 hover:border-violet-500 text-left transition">
+                  <div class="text-[11.5px] font-bold text-white">Pie Completo</div>
+                  <div class="text-[10px] text-slate-400">Con eslogan</div>
+                </button>
+                <button onclick="applyLogoCombo('solo-lideresas')" class="p-2 rounded-xl bg-[#0e1527] border border-slate-700/70 hover:border-violet-500 text-left transition">
+                  <div class="text-[11.5px] font-bold text-white">Solo Lideresas</div>
+                  <div class="text-[10px] text-slate-400">Limpio al pie</div>
+                </button>
+              </div>
+            </details>
 
             <div class="space-y-2.5">
               <div class="grid grid-cols-3 gap-1 bg-[#0a0f1c] p-1 rounded-xl border border-slate-800">
@@ -471,102 +524,236 @@
             </div>
           </div>
 
-          <!-- TAB 2: TEXTO, FORMAS Y CÓDIGO QR -->
-          <div id="dock-text" class="dock-pane hidden space-y-4">
-            <div class="space-y-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-violet-300">Texto y Sellos Cívicos</span>
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="addTextLayer('headline')" class="btn-pill py-2 px-3 text-xs bg-violet-600 hover:bg-violet-500 text-white"><i data-lucide="heading-1" class="w-4 h-4"></i><span>+ Titular</span></button>
-                <button onclick="addTextLayer('badge')" class="btn-pill py-2 px-3 text-xs bg-fuchsia-600 hover:bg-fuchsia-500 text-white"><i data-lucide="tag" class="w-4 h-4"></i><span>+ Etiqueta</span></button>
-              </div>
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                <button onclick="addCivicPreset('8M • DÍA DE LA MUJER', '#db2777')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-pink-600/20 border border-pink-500/40 text-pink-200">8M Mujer</button>
-                <button onclick="addCivicPreset('25N • NI UNA MENOS', '#ea580c')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-orange-600/20 border border-orange-500/40 text-orange-200">25N</button>
-                <button onclick="addCivicPreset('FIESTAS PATRIAS • BARRANCA', '#dc2626')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-red-600/20 border border-red-500/40 text-red-200">28 Julio</button>
-                <button onclick="addCivicPreset('TALLER DE LIDERAZGO', '#7c3aed')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-violet-600/20 border border-violet-500/40 text-violet-200">Taller</button>
-                <button onclick="addCivicPreset('NAVIDAD 2026', '#16a34a')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/20 border border-emerald-500/40 text-emerald-200">Navidad</button>
-              </div>
-            </div>
+          <!-- TAB 2: TEXTO, STICKERS, FORMAS Y QR (DESPLEGABLES LIMPIOS + SELECTOR VISUAL DE FUENTES) -->
+          <div id="dock-text" class="dock-pane hidden space-y-3">
 
-            <!-- Selected Text Controls -->
-            <div id="text-editor-box" class="hidden p-3.5 rounded-2xl bg-[#141c31] border border-slate-700/80 space-y-3">
+            <!-- EDITOR DE TEXTO SELECCIONADO (aparece automáticamente arriba al tocar un texto) -->
+            <div id="text-editor-box" class="hidden p-3.5 rounded-2xl bg-[#141c31] border border-violet-500/50 space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-white">Editar texto seleccionado</span>
-                <button onclick="deleteSelectedLayer()" class="text-xs text-rose-400 font-semibold">Quitar</button>
+                <span class="text-xs font-bold text-white">Editar texto activo</span>
+                <button onclick="deleteSelectedLayer()" class="px-2 py-0.5 rounded-lg bg-rose-500/20 text-xs text-rose-300 font-semibold hover:bg-rose-500/35">Eliminar</button>
               </div>
               <textarea id="txt-content" rows="2" oninput="updateSelectedText('text', this.value)" class="w-full rounded-xl bg-[#0a0f1c] border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-500"></textarea>
-              <div class="grid grid-cols-2 gap-2">
-                <select id="txt-font" onchange="updateSelectedText('fontFamily', this.value)" class="rounded-xl bg-[#0a0f1c] border border-slate-700 px-2 py-1.5 text-xs text-white">
-                  <option value="Montserrat">Montserrat</option>
-                  <option value="Bebas Neue">Bebas Neue</option>
-                  <option value="Playfair Display">Playfair Display</option>
-                  <option value="Inter">Inter</option>
-                </select>
-                <select id="txt-align" onchange="updateSelectedText('align', this.value)" class="rounded-xl bg-[#0a0f1c] border border-slate-700 px-2 py-1.5 text-xs text-white">
-                  <option value="center">Centrado</option>
-                  <option value="left">Izquierda</option>
-                  <option value="right">Derecha</option>
-                </select>
+
+              <!-- SELECTOR VISUAL DE 52 FUENTES (Cada fuente se previsualiza en su diseño real!) -->
+              <div class="space-y-1.5">
+                <label class="text-[10.5px] text-slate-400 block">Tipografía (toca para previsualizar las 52 fuentes)</label>
+                <button id="btn-font-picker" type="button" onclick="toggleFontPicker()" class="w-full flex items-center justify-between gap-2 rounded-xl bg-[#0a0f1c] border border-violet-500/45 hover:border-violet-400 px-3 py-2 text-left">
+                  <span id="txt-font-preview-label" class="text-sm text-white truncate" style="font-family:'Montserrat',sans-serif">Montserrat</span>
+                  <span class="text-[11px] text-violet-300 shrink-0 font-semibold">Elegir ▾</span>
+                </button>
+                <input id="txt-font" type="hidden" value="Montserrat" />
+
+                <!-- Galería Visual Desplegable de Fuentes -->
+                <div id="font-picker-drawer" class="hidden rounded-xl bg-[#090e1a] border border-slate-700/90 p-2 space-y-2 shadow-xl">
+                  <input id="font-search-input" type="text" oninput="renderFontPickerGrid()" placeholder="Buscar fuente o marca (ej: Helvetica, Futura, Avenir, Bebas)..." class="w-full rounded-lg bg-[#141c31] border border-slate-700 px-2.5 py-1.5 text-[11px] text-white focus:outline-none focus:border-violet-500" />
+                  <div id="font-cat-pills" class="flex items-center gap-1 flex-wrap">
+                    <button type="button" onclick="setFontPickerCat('all')" data-fcat="all" class="fcat-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-violet-600 text-white">Todas (68)</button>
+                    <button type="button" onclick="setFontPickerCat(0)" data-fcat="0" class="fcat-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#151d32] text-amber-300">★ Marcas</button>
+                    <button type="button" onclick="setFontPickerCat(1)" data-fcat="1" class="fcat-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#151d32] text-slate-300">Modernas</button>
+                    <button type="button" onclick="setFontPickerCat(2)" data-fcat="2" class="fcat-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#151d32] text-slate-300">Impacto</button>
+                    <button type="button" onclick="setFontPickerCat(3)" data-fcat="3" class="fcat-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#151d32] text-slate-300">Serif</button>
+                    <button type="button" onclick="setFontPickerCat(4)" data-fcat="4" class="fcat-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#151d32] text-slate-300">Script</button>
+                    <button type="button" onclick="setFontPickerCat(5)" data-fcat="5" class="fcat-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#151d32] text-slate-300">Display</button>
+                  </div>
+                  <div id="font-picker-list" class="max-h-52 overflow-y-auto space-y-1 pr-1"></div>
+                </div>
               </div>
+
+              <!-- Tamaño + Alineación directa -->
               <div>
                 <div class="flex justify-between text-[11px] text-slate-400 mb-1"><span>Tamaño</span><span id="txt-size-val" class="text-white font-semibold">52 px</span></div>
-                <input id="txt-size" type="range" min="18" max="150" value="52" oninput="updateSelectedText('fontSize', Number(this.value))" />
+                <input id="txt-size" type="range" min="16" max="180" value="52" oninput="updateSelectedText('fontSize', Number(this.value))" />
               </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div class="flex items-center gap-2">
-                  <input id="txt-color" type="color" value="#ffffff" oninput="updateSelectedText('color', this.value)" class="w-8 h-8 rounded-lg bg-transparent border border-slate-700 cursor-pointer" />
-                  <span class="text-[11px] text-slate-300">Texto</span>
+              <div class="grid grid-cols-4 gap-1 bg-[#0a0f1c] p-1 rounded-xl border border-slate-800">
+                <button id="txt-align-left" onclick="updateSelectedText('align','left')" title="Izquierda" class="txt-align-btn py-1.5 rounded-lg text-[10.5px] font-bold text-slate-300 hover:text-white">Izq.</button>
+                <button id="txt-align-center" onclick="updateSelectedText('align','center')" title="Centrado" class="txt-align-btn py-1.5 rounded-lg text-[10.5px] font-bold bg-violet-600 text-white">Centro</button>
+                <button id="txt-align-right" onclick="updateSelectedText('align','right')" title="Derecha" class="txt-align-btn py-1.5 rounded-lg text-[10.5px] font-bold text-slate-300 hover:text-white">Der.</button>
+                <button id="txt-align-justify" onclick="updateSelectedText('align','justify')" title="Justificado" class="txt-align-btn py-1.5 rounded-lg text-[10.5px] font-bold text-slate-300 hover:text-white">Justif.</button>
+              </div>
+
+              <!-- Sub-desplegable 1: Estilo, Interlineado y Espaciado -->
+              <details class="group rounded-xl bg-[#0a0f1c] border border-slate-800 overflow-hidden">
+                <summary class="px-3 py-2 cursor-pointer select-none flex items-center justify-between text-[11px] font-bold text-slate-200 list-none">
+                  <span>📐 Estilo, Interlineado y Espaciado</span>
+                  <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+                </summary>
+                <div class="px-3 pb-3 pt-1.5 space-y-2.5 border-t border-slate-800/70">
+                  <div class="grid grid-cols-4 gap-1">
+                    <button id="txt-btn-bold" onclick="toggleSelectedTextBool('bold')" title="Negrita" class="py-1.5 rounded-lg text-xs font-black bg-[#1b2540] border border-slate-700 text-slate-200">B</button>
+                    <button id="txt-btn-italic" onclick="toggleSelectedTextBool('italic')" title="Cursiva" class="py-1.5 rounded-lg text-xs italic font-serif bg-[#1b2540] border border-slate-700 text-slate-200">I</button>
+                    <button id="txt-btn-upper" onclick="toggleSelectedTextBool('uppercase')" title="Mayúsculas" class="py-1.5 rounded-lg text-[11px] font-bold bg-[#1b2540] border border-slate-700 text-slate-200">AA</button>
+                    <button id="txt-btn-under" onclick="toggleSelectedTextBool('underline')" title="Subrayado" class="py-1.5 rounded-lg text-xs underline bg-[#1b2540] border border-slate-700 text-slate-200">U</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <div class="flex justify-between text-[10px] text-slate-400 mb-1"><span>Interlineado</span><span id="txt-lh-val" class="text-violet-300 font-semibold">1.2</span></div>
+                      <input id="txt-lh" type="range" min="0.8" max="2.2" step="0.05" value="1.2" oninput="updateSelectedText('lineHeight', Number(this.value))" />
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[10px] text-slate-400 mb-1"><span>Esp. letras</span><span id="txt-ls-val" class="text-violet-300 font-semibold">0 px</span></div>
+                      <input id="txt-ls" type="range" min="-4" max="24" step="0.5" value="0" oninput="updateSelectedText('letterSpacing', Number(this.value))" />
+                    </div>
+                  </div>
                 </div>
-                <div class="flex items-center gap-2">
-                  <input id="txt-bg-color" type="color" value="#7c3aed" oninput="updateSelectedText('bgColor', this.value)" class="w-8 h-8 rounded-lg bg-transparent border border-slate-700 cursor-pointer" />
-                  <label class="flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer"><input id="txt-bg-on" type="checkbox" onchange="updateSelectedText('bgEnabled', this.checked)" class="accent-violet-500" />Fondo</label>
+              </details>
+
+              <!-- Sub-desplegable 2: Color y Degradado -->
+              <details class="group rounded-xl bg-[#0a0f1c] border border-slate-800 overflow-hidden">
+                <summary class="px-3 py-2 cursor-pointer select-none flex items-center justify-between text-[11px] font-bold text-fuchsia-200 list-none">
+                  <span>🎨 Color y Degradado de Letras</span>
+                  <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+                </summary>
+                <div class="px-3 pb-3 pt-1.5 space-y-2 border-t border-slate-800/70">
+                  <label class="flex items-center gap-1.5 text-[11px] text-fuchsia-300 font-semibold cursor-pointer">
+                    <input id="txt-grad-on" type="checkbox" onchange="updateSelectedText('gradEnabled', this.checked)" class="accent-fuchsia-500 w-3.5 h-3.5" />
+                    <span>Activar Degradado</span>
+                  </label>
+                  <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1.5 flex-1">
+                      <input id="txt-color" type="color" value="#ffffff" oninput="updateSelectedText('color', this.value)" class="w-8 h-7 rounded-lg bg-transparent border border-slate-700 cursor-pointer" />
+                      <span class="text-[10.5px] text-slate-300">Color 1</span>
+                    </div>
+                    <div id="txt-grad-c2-wrap" class="hidden flex items-center gap-1.5 flex-1">
+                      <input id="txt-color2" type="color" value="#ec4899" oninput="updateSelectedText('color2', this.value)" class="w-8 h-7 rounded-lg bg-transparent border border-slate-700 cursor-pointer" />
+                      <span class="text-[10.5px] text-slate-300">Color 2</span>
+                    </div>
+                  </div>
+                  <div id="txt-grad-controls" class="hidden space-y-1.5">
+                    <div>
+                      <div class="flex justify-between text-[10px] text-slate-400 mb-0.5"><span>Ángulo</span><span id="txt-grad-ang-val" class="text-fuchsia-300 font-semibold">45°</span></div>
+                      <input id="txt-grad-ang" type="range" min="0" max="360" value="45" oninput="updateSelectedText('gradAngle', Number(this.value))" />
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5">
+                      <button onclick="applyTextGradientPreset('#c084fc','#f472b6',45)" title="Lideresas" class="h-5 rounded-md border border-white/20" style="background:linear-gradient(45deg,#c084fc,#f472b6)"></button>
+                      <button onclick="applyTextGradientPreset('#fde047','#f97316',90)" title="Dorado Fuego" class="h-5 rounded-md border border-white/20" style="background:linear-gradient(90deg,#fde047,#f97316)"></button>
+                      <button onclick="applyTextGradientPreset('#38bdf8','#34d399',45)" title="Océano" class="h-5 rounded-md border border-white/20" style="background:linear-gradient(45deg,#38bdf8,#34d399)"></button>
+                      <button onclick="applyTextGradientPreset('#ffffff','#f5d0fe',90)" title="Perla Lila" class="h-5 rounded-md border border-white/20" style="background:linear-gradient(90deg,#ffffff,#f5d0fe)"></button>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <!-- Sub-desplegable 3: Contorno, Sombra/Neón y Fondo -->
+              <details class="group rounded-xl bg-[#0a0f1c] border border-slate-800 overflow-hidden">
+                <summary class="px-3 py-2 cursor-pointer select-none flex items-center justify-between text-[11px] font-bold text-amber-200 list-none">
+                  <span>✨ Contorno, Sombra / Neón y Fondo</span>
+                  <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+                </summary>
+                <div class="px-3 pb-3 pt-1.5 space-y-2 border-t border-slate-800/70">
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="flex items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer"><input id="txt-stroke" type="checkbox" onchange="updateSelectedText('stroke', this.checked)" class="accent-violet-500" />Contorno</label>
+                    <div class="flex items-center gap-1.5">
+                      <input id="txt-stroke-color" type="color" value="#000000" oninput="updateSelectedText('strokeColor', this.value)" class="w-6 h-6 rounded bg-transparent border border-slate-700 cursor-pointer" />
+                      <input id="txt-stroke-w" type="range" min="1" max="18" value="5" oninput="updateSelectedText('strokeWidth', Number(this.value))" class="w-20" title="Grosor contorno" />
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="flex items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer"><input id="txt-shadow" type="checkbox" checked onchange="updateSelectedText('shadow', this.checked)" class="accent-violet-500" />Sombra / Neón</label>
+                    <div class="flex items-center gap-1.5">
+                      <input id="txt-shadow-color" type="color" value="#000000" oninput="updateSelectedText('shadowColor', this.value)" class="w-6 h-6 rounded bg-transparent border border-slate-700 cursor-pointer" />
+                      <input id="txt-shadow-blur" type="range" min="0" max="40" value="12" oninput="updateSelectedText('shadowBlur', Number(this.value))" class="w-20" title="Difuminado sombra/neón" />
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="flex items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer"><input id="txt-bg-on" type="checkbox" onchange="updateSelectedText('bgEnabled', this.checked)" class="accent-violet-500" />Fondo etiqueta</label>
+                    <input id="txt-bg-color" type="color" value="#7c3aed" oninput="updateSelectedText('bgColor', this.value)" class="w-7 h-6 rounded bg-transparent border border-slate-700 cursor-pointer" />
+                  </div>
+                </div>
+              </details>
+            </div>
+            <div id="text-empty-hint" class="hidden"></div>
+
+            <!-- ACORDEÓN 1: AGREGAR TEXTO Y DISEÑOS (Abierto por defecto) -->
+            <details open class="group rounded-2xl bg-[#141c31] border border-violet-500/30 overflow-hidden">
+              <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-bold uppercase tracking-wider text-violet-200 list-none">
+                <span>✏️ Texto y Diseños Rápidos</span>
+                <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+              </summary>
+              <div class="p-3 pt-1.5 space-y-2.5 border-t border-slate-800/80">
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="addTextLayer('headline')" class="btn-pill py-2 px-3 text-xs bg-violet-600 hover:bg-violet-500 text-white"><i data-lucide="heading-1" class="w-4 h-4"></i><span>+ Titular</span></button>
+                  <button onclick="addTextLayer('badge')" class="btn-pill py-2 px-3 text-xs bg-fuchsia-600 hover:bg-fuchsia-500 text-white"><i data-lucide="tag" class="w-4 h-4"></i><span>+ Etiqueta</span></button>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button onclick="addTextPreset('lideresas')" class="py-1.5 px-2 rounded-xl bg-gradient-to-r from-violet-600/30 to-pink-600/30 border border-violet-500/40 text-[10.5px] font-bold text-white text-left hover:brightness-110">✨ Titular Lideresas</button>
+                  <button onclick="addTextPreset('impacto')" class="py-1.5 px-2 rounded-xl bg-gradient-to-r from-amber-500/25 to-orange-600/25 border border-amber-500/40 text-[10.5px] font-bold text-amber-200 text-left hover:brightness-110">🔥 Impacto Urbano</button>
+                  <button onclick="addTextPreset('editorial')" class="py-1.5 px-2 rounded-xl bg-[#1b2540] border border-amber-300/30 text-[10.5px] font-bold text-amber-100 text-left hover:bg-violet-600/30">👑 Elegante Serif</button>
+                  <button onclick="addTextPreset('script')" class="py-1.5 px-2 rounded-xl bg-[#1b2540] border border-pink-400/35 text-[10.5px] font-bold text-pink-200 text-left hover:bg-pink-600/25">💖 Script Neón</button>
+                  <button onclick="addTextPreset('neon')" class="py-1.5 px-2 rounded-xl bg-cyan-950/50 border border-cyan-400/40 text-[10.5px] font-bold text-cyan-200 text-left hover:brightness-110">⚡ Cyber Neón</button>
+                  <button onclick="addTextPreset('capsula')" class="py-1.5 px-2 rounded-xl bg-violet-950/60 border border-violet-400/40 text-[10.5px] font-bold text-violet-200 text-left hover:brightness-110">🏷️ Cápsula Pro</button>
+                  <button onclick="addTextPreset('cita')" class="py-1.5 px-2 rounded-xl bg-[#1b2540] border border-slate-600 text-[10.5px] font-bold text-slate-200 text-left hover:bg-slate-700/60">📰 Cita Revista</button>
+                  <button onclick="addTextPreset('retro')" class="py-1.5 px-2 rounded-xl bg-rose-950/50 border border-rose-400/40 text-[10.5px] font-bold text-rose-200 text-left hover:brightness-110">🎨 Cartel Retro</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-800/70">
+                  <button onclick="addCivicPreset('8M • DÍA DE LA MUJER', '#db2777')" class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-pink-600/20 border border-pink-500/40 text-pink-200">8M Mujer</button>
+                  <button onclick="addCivicPreset('25N • NI UNA MENOS', '#ea580c')" class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-orange-600/20 border border-orange-500/40 text-orange-200">25N</button>
+                  <button onclick="addCivicPreset('FIESTAS PATRIAS • BARRANCA', '#dc2626')" class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-red-600/20 border border-red-500/40 text-red-200">28 Julio</button>
+                  <button onclick="addCivicPreset('TALLER DE LIDERAZGO', '#7c3aed')" class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-violet-600/20 border border-violet-500/40 text-violet-200">Taller</button>
+                  <button onclick="addCivicPreset('NAVIDAD 2026', '#16a34a')" class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-emerald-600/20 border border-emerald-500/40 text-emerald-200">Navidad</button>
                 </div>
               </div>
-              <div class="flex items-center justify-between">
-                <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input id="txt-stroke" type="checkbox" onchange="updateSelectedText('stroke', this.checked)" class="accent-violet-500" />Contorno</label>
-                <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input id="txt-shadow" type="checkbox" checked onchange="updateSelectedText('shadow', this.checked)" class="accent-violet-500" />Sombra</label>
-              </div>
-            </div>
-            <div id="text-empty-hint" class="p-3 rounded-xl bg-[#121a2f] border border-dashed border-slate-700 text-center text-[11px] text-slate-400">
-              Haz clic en un texto del lienzo para editarlo o agrega uno nuevo arriba.
-            </div>
+            </details>
 
-            <!-- Light & Shadow Stickers (Sombras para logos, Luces, Puntos Blancos) -->
-            <div class="p-3.5 rounded-2xl bg-[#141c31] border border-amber-500/35 space-y-2.5">
-              <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Sombras, Luces y Puntos (Stickers)</span>
-              <p class="text-[10.5px] text-slate-400">Arrástralos debajo de tus logos (usa "Atrás" en Capas) o ilumina zonas de la foto.</p>
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="addFxOverlayLayer('shadow-oval')" class="py-2 px-2 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[11px] font-semibold text-left">🌑 Sombra p/ Logo</button>
-                <button onclick="addFxOverlayLayer('shadow-grad')" class="py-2 px-2 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[11px] font-semibold text-left">⬛ Degradado Pie</button>
-                <button onclick="addFxOverlayLayer('glow-white')" class="py-2 px-2 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[11px] font-semibold text-left">⚪ Nube Blanca</button>
-                <button onclick="addFxOverlayLayer('light-flare')" class="py-2 px-2 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[11px] font-semibold text-left">✨ Destello Luz</button>
-                <button onclick="addFxOverlayLayer('bokeh-dots')" class="py-2 px-2 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[11px] font-semibold text-left">❄️ Puntos Blancos</button>
-                <button onclick="addFxOverlayLayer('glow-purple')" class="py-2 px-2 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[11px] font-semibold text-left">💜 Halo Morado</button>
+            <!-- ACORDEÓN 2: SOMBRAS, LUCES Y PUNTOS (Cerrado por defecto) -->
+            <details class="group rounded-2xl bg-[#141c31] border border-amber-500/30 overflow-hidden">
+              <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-bold uppercase tracking-wider text-amber-300 list-none">
+                <span>✨ Sombras, Luces y Puntos (6)</span>
+                <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+              </summary>
+              <div class="p-3 pt-1.5 space-y-2 border-t border-slate-800/80">
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button onclick="addFxOverlayLayer('shadow-oval')" class="py-2 px-2 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[11px] font-semibold text-left">🌑 Sombra p/ Logo</button>
+                  <button onclick="addFxOverlayLayer('shadow-grad')" class="py-2 px-2 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[11px] font-semibold text-left">⬛ Degradado Pie</button>
+                  <button onclick="addFxOverlayLayer('glow-white')" class="py-2 px-2 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[11px] font-semibold text-left">⚪ Nube Blanca</button>
+                  <button onclick="addFxOverlayLayer('light-flare')" class="py-2 px-2 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[11px] font-semibold text-left">✨ Destello Luz</button>
+                  <button onclick="addFxOverlayLayer('bokeh-dots')" class="py-2 px-2 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[11px] font-semibold text-left">❄️ Puntos Blancos</button>
+                  <button onclick="addFxOverlayLayer('glow-purple')" class="py-2 px-2 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[11px] font-semibold text-left">💜 Halo Morado</button>
+                </div>
               </div>
-            </div>
+            </details>
 
-            <!-- Shapes & Institutional Bars -->
-            <div class="p-3.5 rounded-2xl bg-[#141c31] border border-slate-800 space-y-2.5">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Formas y Barras Gráficas</span>
-              <div class="grid grid-cols-3 gap-2">
-                <button onclick="addShapeLayer('bar')" class="py-2 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[11px] font-semibold">Barra Pie</button>
-                <button onclick="addShapeLayer('pill')" class="py-2 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[11px] font-semibold">Cinta</button>
-                <button onclick="addShapeLayer('circle')" class="py-2 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[11px] font-semibold">Círculo</button>
+            <!-- ACORDEÓN 3: FORMAS Y BARRAS (12 diseños, cerrado por defecto) -->
+            <details class="group rounded-2xl bg-[#141c31] border border-slate-800 overflow-hidden">
+              <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-200 list-none">
+                <span>🔷 Formas y Barras (12)</span>
+                <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+              </summary>
+              <div class="p-3 pt-1.5 space-y-2 border-t border-slate-800/80">
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button onclick="addShapeLayer('bar')" class="py-2 px-1 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[10.5px] font-semibold">▬ Barra Pie</button>
+                  <button onclick="addShapeLayer('wave')" class="py-2 px-1 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[10.5px] font-semibold">〰 Ola Pie</button>
+                  <button onclick="addShapeLayer('diag')" class="py-2 px-1 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[10.5px] font-semibold">◢ Diagonal</button>
+                  <button onclick="addShapeLayer('pill')" class="py-2 px-1 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[10.5px] font-semibold">⬭ Cinta</button>
+                  <button onclick="addShapeLayer('ribbon')" class="py-2 px-1 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[10.5px] font-semibold">🎀 Listón</button>
+                  <button onclick="addShapeLayer('arch')" class="py-2 px-1 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[10.5px] font-semibold">⛩ Arco</button>
+                  <button onclick="addShapeLayer('circle')" class="py-2 px-1 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[10.5px] font-semibold">● Círculo</button>
+                  <button onclick="addShapeLayer('star')" class="py-2 px-1 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[10.5px] font-semibold">✴ Sello</button>
+                  <button onclick="addShapeLayer('blob')" class="py-2 px-1 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[10.5px] font-semibold">🫧 Orgánica</button>
+                  <button onclick="addShapeLayer('diamond')" class="py-2 px-1 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[10.5px] font-semibold">◆ Rombo</button>
+                  <button onclick="addShapeLayer('hex')" class="py-2 px-1 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[10.5px] font-semibold">⬢ Hexágono</button>
+                  <button onclick="addShapeLayer('frame')" class="py-2 px-1 rounded-xl bg-[#1b2540] hover:bg-violet-600 text-[10.5px] font-semibold">▢ Marco</button>
+                </div>
               </div>
-            </div>
+            </details>
 
-            <!-- QR Code Layer Generator -->
-            <div class="p-3.5 rounded-2xl bg-[#141c31] border border-slate-800 space-y-2.5">
-              <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Generador de Código QR</span>
-              <input id="qr-text-input" type="text" placeholder="URL de inscripción, Facebook o WhatsApp..." class="w-full rounded-xl bg-[#0a0f1c] border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500" />
-              <button onclick="addQRLayer()" class="btn-pill w-full py-2 text-xs bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold">
-                <i data-lucide="qr-code" class="w-3.5 h-3.5"></i><span>Insertar QR en el diseño</span>
-              </button>
-            </div>
+            <!-- ACORDEÓN 4: CÓDIGO QR (Cerrado por defecto) -->
+            <details class="group rounded-2xl bg-[#141c31] border border-slate-800 overflow-hidden">
+              <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-bold uppercase tracking-wider text-cyan-300 list-none">
+                <span>📱 Generador de Código QR</span>
+                <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+              </summary>
+              <div class="p-3 pt-1.5 space-y-2 border-t border-slate-800/80">
+                <input id="qr-text-input" type="text" placeholder="URL de inscripción, Facebook o WhatsApp..." class="w-full rounded-xl bg-[#0a0f1c] border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500" />
+                <button onclick="addQRLayer()" class="btn-pill w-full py-2 text-xs bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold">
+                  <i data-lucide="qr-code" class="w-3.5 h-3.5"></i><span>Insertar QR en el diseño</span>
+                </button>
+              </div>
+            </details>
           </div>
 
-          <!-- TAB 3: COLOR PRO (LIGHTROOM-GRADE TONAL + HSL) -->
-          <div id="dock-fx" class="dock-pane hidden space-y-4">
+          <!-- TAB 3: COLOR PRO (DESPLEGABLES ANTI-TOQUES ACCIDENTALES EN TABLET) -->
+          <div id="dock-fx" class="dock-pane hidden space-y-3">
             <div class="space-y-2.5">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-violet-300">Filtros Pro (1 clic)</span>
@@ -577,53 +764,78 @@
               <div id="filter-presets-grid" class="grid grid-cols-4 gap-1.5"></div>
             </div>
 
-            <!-- Lightroom-grade Tonal Engine -->
-            <div class="p-3.5 rounded-2xl bg-[#141c31] border border-slate-800 space-y-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Revelado Tonal Pro (Lightroom)</span>
-              <div><div class="flex justify-between text-[11px] mb-1"><span>Exposición</span><span id="val-exposure" class="text-amber-300 font-semibold">0</span></div><input id="fx-exposure" type="range" min="-60" max="60" value="0" oninput="setTonalVal('exposure', Number(this.value))" /></div>
-              <div><div class="flex justify-between text-[11px] mb-1"><span>Altas luces (Cielos)</span><span id="val-highlights" class="text-amber-300 font-semibold">0</span></div><input id="fx-highlights" type="range" min="-80" max="80" value="0" oninput="setTonalVal('highlights', Number(this.value))" /></div>
-              <div><div class="flex justify-between text-[11px] mb-1"><span>Sombras (Rostros)</span><span id="val-shadows" class="text-amber-300 font-semibold">0</span></div><input id="fx-shadows" type="range" min="-80" max="80" value="0" oninput="setTonalVal('shadows', Number(this.value))" /></div>
-              <div><div class="flex justify-between text-[11px] mb-1"><span>Vibrance (Piel segura)</span><span id="val-vibrance" class="text-amber-300 font-semibold">0</span></div><input id="fx-vibrance" type="range" min="-60" max="80" value="0" oninput="setTonalVal('vibrance', Number(this.value))" /></div>
-              <div><div class="flex justify-between text-[11px] mb-1"><span>Claridad / Nitidez</span><span id="val-clarity" class="text-amber-300 font-semibold">0</span></div><input id="fx-clarity" type="range" min="0" max="80" value="0" oninput="setTonalVal('clarity', Number(this.value))" /></div>
-              <div><div class="flex justify-between text-[11px] mb-1"><span>Grano fílmico</span><span id="val-grain" class="text-amber-300 font-semibold">0</span></div><input id="fx-grain" type="range" min="0" max="40" value="0" oninput="setTonalVal('grain', Number(this.value))" /></div>
-            </div>
+            <!-- 1. VIÑETA, SOMBRA Y MARCO (Abierto por defecto: lo más usado) -->
+            <details open class="group rounded-2xl bg-[#141c31] border border-violet-500/35 overflow-hidden">
+              <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-bold uppercase tracking-wider text-violet-200 list-none">
+                <span>✨ Viñeta, Sombra y Marco</span>
+                <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+              </summary>
+              <div class="px-3.5 pb-3.5 pt-1 space-y-3 border-t border-slate-800/80">
+                <div><div class="flex justify-between text-[11px] mb-1"><span>Viñeta (elíptica H/V)</span><span id="val-vignette" class="text-violet-300 font-semibold">0%</span></div><input id="fx-vignette" type="range" min="0" max="100" value="0" oninput="setFinishVal('vignette', Number(this.value))" /></div>
+                <div><div class="flex justify-between text-[11px] mb-1"><span>Sombra inferior (logos)</span><span id="val-scrim" class="text-violet-300 font-semibold">0%</span></div><input id="fx-scrim" type="range" min="0" max="85" value="0" oninput="setFinishVal('bottomScrim', Number(this.value))" /></div>
+                <div class="flex items-center gap-2">
+                  <div class="flex-1"><div class="flex justify-between text-[11px] mb-1"><span>Marco</span><span id="val-border">0 px</span></div><input id="fx-border" type="range" min="0" max="40" value="0" oninput="setFinishVal('borderWidth', Number(this.value))" /></div>
+                  <input id="fx-border-color" type="color" value="#ffffff" oninput="setFinishVal('borderColor', this.value)" class="w-8 h-8 rounded-lg bg-transparent border border-slate-700 cursor-pointer mt-3" />
+                </div>
+              </div>
+            </details>
 
-            <!-- Basic Color + HSL -->
-            <div class="p-3.5 rounded-2xl bg-[#141c31] border border-slate-800 space-y-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Color Base y Mezclador HSL</span>
-              <div><div class="flex justify-between text-[11px] mb-1"><span>Brillo</span><span id="val-brightness" class="text-violet-300 font-semibold">100%</span></div><input id="fx-brightness" type="range" min="50" max="150" value="100" oninput="setFilterVal('brightness', Number(this.value))" /></div>
-              <div><div class="flex justify-between text-[11px] mb-1"><span>Contraste</span><span id="val-contrast" class="text-violet-300 font-semibold">100%</span></div><input id="fx-contrast" type="range" min="50" max="160" value="100" oninput="setFilterVal('contrast', Number(this.value))" /></div>
-              <div><div class="flex justify-between text-[11px] mb-1"><span>Saturación</span><span id="val-saturate" class="text-violet-300 font-semibold">100%</span></div><input id="fx-saturate" type="range" min="0" max="180" value="100" oninput="setFilterVal('saturate', Number(this.value))" /></div>
-              <div><div class="flex justify-between text-[11px] mb-1"><span>Temperatura</span><span id="val-warmth" class="text-violet-300 font-semibold">0</span></div><input id="fx-warmth" type="range" min="-50" max="50" value="0" oninput="setFilterVal('warmth', Number(this.value))" /></div>
-              <div><div class="flex justify-between text-[11px] mb-1"><span>Desenfoque suave</span><span id="val-blur" class="text-violet-300 font-semibold">0 px</span></div><input id="fx-blur" type="range" min="0" max="12" step="0.5" value="0" oninput="setFilterVal('blur', Number(this.value))" /></div>
-              <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-slate-800">
-                <div><div class="flex justify-between text-[10px] mb-1"><span class="text-fuchsia-300">HSL Morado</span><span id="val-hslPurple">0</span></div><input id="fx-hslPurple" type="range" min="-60" max="80" value="0" oninput="setTonalVal('hslPurple', Number(this.value))" /></div>
-                <div><div class="flex justify-between text-[10px] mb-1"><span class="text-emerald-300">HSL Verdes</span><span id="val-hslGreen">0</span></div><input id="fx-hslGreen" type="range" min="-60" max="80" value="0" oninput="setTonalVal('hslGreen', Number(this.value))" /></div>
-                <div><div class="flex justify-between text-[10px] mb-1"><span class="text-sky-300">HSL Azules</span><span id="val-hslBlue">0</span></div><input id="fx-hslBlue" type="range" min="-60" max="80" value="0" oninput="setTonalVal('hslBlue', Number(this.value))" /></div>
-                <div><div class="flex justify-between text-[10px] mb-1"><span class="text-amber-300">HSL Cálidos</span><span id="val-hslWarm">0</span></div><input id="fx-hslWarm" type="range" min="-60" max="80" value="0" oninput="setTonalVal('hslWarm', Number(this.value))" /></div>
+            <!-- 2. REVELADO TONAL PRO (Desplegable) -->
+            <details class="group rounded-2xl bg-[#141c31] border border-slate-800 overflow-hidden">
+              <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-bold uppercase tracking-wider text-amber-300 list-none">
+                <span>☀️ Revelado Tonal Pro</span>
+                <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+              </summary>
+              <div class="px-3.5 pb-3.5 pt-1 space-y-3 border-t border-slate-800/80">
+                <div><div class="flex justify-between text-[11px] mb-1"><span>Exposición</span><span id="val-exposure" class="text-amber-300 font-semibold">0</span></div><input id="fx-exposure" type="range" min="-60" max="60" value="0" oninput="setTonalVal('exposure', Number(this.value))" /></div>
+                <div><div class="flex justify-between text-[11px] mb-1"><span>Altas luces (Cielos)</span><span id="val-highlights" class="text-amber-300 font-semibold">0</span></div><input id="fx-highlights" type="range" min="-80" max="80" value="0" oninput="setTonalVal('highlights', Number(this.value))" /></div>
+                <div><div class="flex justify-between text-[11px] mb-1"><span>Sombras (Rostros)</span><span id="val-shadows" class="text-amber-300 font-semibold">0</span></div><input id="fx-shadows" type="range" min="-80" max="80" value="0" oninput="setTonalVal('shadows', Number(this.value))" /></div>
+                <div><div class="flex justify-between text-[11px] mb-1"><span>Vibrance (Piel segura)</span><span id="val-vibrance" class="text-amber-300 font-semibold">0</span></div><input id="fx-vibrance" type="range" min="-60" max="80" value="0" oninput="setTonalVal('vibrance', Number(this.value))" /></div>
+                <div><div class="flex justify-between text-[11px] mb-1"><span>Claridad / Nitidez</span><span id="val-clarity" class="text-amber-300 font-semibold">0</span></div><input id="fx-clarity" type="range" min="0" max="80" value="0" oninput="setTonalVal('clarity', Number(this.value))" /></div>
+                <div><div class="flex justify-between text-[11px] mb-1"><span>Grano fílmico</span><span id="val-grain" class="text-amber-300 font-semibold">0</span></div><input id="fx-grain" type="range" min="0" max="40" value="0" oninput="setTonalVal('grain', Number(this.value))" /></div>
               </div>
-            </div>
+            </details>
 
-            <!-- Framing & Finishing -->
-            <div class="p-3.5 rounded-2xl bg-[#141c31] border border-slate-800 space-y-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Encuadre y Acabado</span>
-              <div class="grid grid-cols-3 gap-1.5">
-                <button onclick="rotatePhoto90()" class="btn-pill py-1.5 text-[11px] bg-[#1b2540] border border-slate-700 text-slate-200">90°</button>
-                <button onclick="flipPhoto('h')" class="btn-pill py-1.5 text-[11px] bg-[#1b2540] border border-slate-700 text-slate-200">Voltear H</button>
-                <button onclick="flipPhoto('v')" class="btn-pill py-1.5 text-[11px] bg-[#1b2540] border border-slate-700 text-slate-200">Voltear V</button>
+            <!-- 3. COLOR BASE Y MEZCLADOR HSL (Desplegable cerrado por defecto) -->
+            <details class="group rounded-2xl bg-[#141c31] border border-slate-800 overflow-hidden">
+              <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-300 list-none">
+                <span>🎨 Color Base y HSL</span>
+                <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+              </summary>
+              <div class="px-3.5 pb-3.5 pt-1 space-y-3 border-t border-slate-800/80">
+                <div><div class="flex justify-between text-[11px] mb-1"><span>Brillo</span><span id="val-brightness" class="text-violet-300 font-semibold">100%</span></div><input id="fx-brightness" type="range" min="50" max="150" value="100" oninput="setFilterVal('brightness', Number(this.value))" /></div>
+                <div><div class="flex justify-between text-[11px] mb-1"><span>Contraste</span><span id="val-contrast" class="text-violet-300 font-semibold">100%</span></div><input id="fx-contrast" type="range" min="50" max="160" value="100" oninput="setFilterVal('contrast', Number(this.value))" /></div>
+                <div><div class="flex justify-between text-[11px] mb-1"><span>Saturación</span><span id="val-saturate" class="text-violet-300 font-semibold">100%</span></div><input id="fx-saturate" type="range" min="0" max="180" value="100" oninput="setFilterVal('saturate', Number(this.value))" /></div>
+                <div><div class="flex justify-between text-[11px] mb-1"><span>Temperatura</span><span id="val-warmth" class="text-violet-300 font-semibold">0</span></div><input id="fx-warmth" type="range" min="-50" max="50" value="0" oninput="setFilterVal('warmth', Number(this.value))" /></div>
+                <div><div class="flex justify-between text-[11px] mb-1"><span>Desenfoque suave</span><span id="val-blur" class="text-violet-300 font-semibold">0 px</span></div><input id="fx-blur" type="range" min="0" max="12" step="0.5" value="0" oninput="setFilterVal('blur', Number(this.value))" /></div>
+                <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-slate-800">
+                  <div><div class="flex justify-between text-[10px] mb-1"><span class="text-fuchsia-300">HSL Morado</span><span id="val-hslPurple">0</span></div><input id="fx-hslPurple" type="range" min="-60" max="80" value="0" oninput="setTonalVal('hslPurple', Number(this.value))" /></div>
+                  <div><div class="flex justify-between text-[10px] mb-1"><span class="text-emerald-300">HSL Verdes</span><span id="val-hslGreen">0</span></div><input id="fx-hslGreen" type="range" min="-60" max="80" value="0" oninput="setTonalVal('hslGreen', Number(this.value))" /></div>
+                  <div><div class="flex justify-between text-[10px] mb-1"><span class="text-sky-300">HSL Azules</span><span id="val-hslBlue">0</span></div><input id="fx-hslBlue" type="range" min="-60" max="80" value="0" oninput="setTonalVal('hslBlue', Number(this.value))" /></div>
+                  <div><div class="flex justify-between text-[10px] mb-1"><span class="text-amber-300">HSL Cálidos</span><span id="val-hslWarm">0</span></div><input id="fx-hslWarm" type="range" min="-60" max="80" value="0" oninput="setTonalVal('hslWarm', Number(this.value))" /></div>
+                </div>
               </div>
-              <div><div class="flex justify-between text-[11px] mb-1"><span>Zoom encuadre</span><span id="val-zoom">100%</span></div><input id="fx-zoom" type="range" min="100" max="200" value="100" oninput="setTransformVal('zoom', Number(this.value))" /></div>
-              <div class="grid grid-cols-2 gap-2">
-                <div><div class="flex justify-between text-[10px] mb-1"><span>Eje X</span><span id="val-panx">0%</span></div><input id="fx-panx" type="range" min="-50" max="50" value="0" oninput="setTransformVal('panX', Number(this.value))" /></div>
-                <div><div class="flex justify-between text-[10px] mb-1"><span>Eje Y</span><span id="val-pany">0%</span></div><input id="fx-pany" type="range" min="-50" max="50" value="0" oninput="setTransformVal('panY', Number(this.value))" /></div>
+            </details>
+
+            <!-- 4. ENCUADRE Y GIRO (Desplegable cerrado por defecto: evita giros 90° o zoom accidentales!) -->
+            <details class="group rounded-2xl bg-[#141c31] border border-slate-800 overflow-hidden">
+              <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-300 list-none">
+                <span>📐 Encuadre y Giro (90°, Zoom)</span>
+                <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+              </summary>
+              <div class="px-3.5 pb-3.5 pt-1 space-y-3 border-t border-slate-800/80">
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button onclick="rotatePhoto90()" class="btn-pill py-1.5 text-[11px] bg-[#1b2540] border border-slate-700 text-slate-200">90°</button>
+                  <button onclick="flipPhoto('h')" class="btn-pill py-1.5 text-[11px] bg-[#1b2540] border border-slate-700 text-slate-200">Voltear H</button>
+                  <button onclick="flipPhoto('v')" class="btn-pill py-1.5 text-[11px] bg-[#1b2540] border border-slate-700 text-slate-200">Voltear V</button>
+                </div>
+                <div><div class="flex justify-between text-[11px] mb-1"><span>Zoom encuadre</span><span id="val-zoom">100%</span></div><input id="fx-zoom" type="range" min="100" max="200" value="100" oninput="setTransformVal('zoom', Number(this.value))" /></div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><div class="flex justify-between text-[10px] mb-1"><span>Eje X</span><span id="val-panx">0%</span></div><input id="fx-panx" type="range" min="-50" max="50" value="0" oninput="setTransformVal('panX', Number(this.value))" /></div>
+                  <div><div class="flex justify-between text-[10px] mb-1"><span>Eje Y</span><span id="val-pany">0%</span></div><input id="fx-pany" type="range" min="-50" max="50" value="0" oninput="setTransformVal('panY', Number(this.value))" /></div>
+                </div>
               </div>
-              <div><div class="flex justify-between text-[11px] mb-1"><span>Viñeta</span><span id="val-vignette">0%</span></div><input id="fx-vignette" type="range" min="0" max="100" value="0" oninput="setFinishVal('vignette', Number(this.value))" /></div>
-              <div><div class="flex justify-between text-[11px] mb-1"><span>Sombra inferior (logos)</span><span id="val-scrim">0%</span></div><input id="fx-scrim" type="range" min="0" max="85" value="0" oninput="setFinishVal('bottomScrim', Number(this.value))" /></div>
-              <div class="flex items-center gap-2">
-                <div class="flex-1"><div class="flex justify-between text-[11px] mb-1"><span>Marco</span><span id="val-border">0 px</span></div><input id="fx-border" type="range" min="0" max="40" value="0" oninput="setFinishVal('borderWidth', Number(this.value))" /></div>
-                <input id="fx-border-color" type="color" value="#ffffff" oninput="setFinishVal('borderColor', this.value)" class="w-8 h-8 rounded-lg bg-transparent border border-slate-700 cursor-pointer mt-3" />
-              </div>
-            </div>
+            </details>
           </div>
 
           <!-- TAB 4: RETOQUE & IA LOCAL EN NAVEGADOR -->
@@ -693,9 +905,38 @@
                 </div>
               </div>
 
-              <div id="layer-shape-color-row" class="hidden flex items-center justify-between gap-2 p-2 rounded-xl bg-[#0a0f1c] border border-slate-800">
-                <span class="text-[11px] text-slate-300">Color de la forma</span>
-                <input id="layer-shape-color" type="color" value="#7c3aed" oninput="updateSelectedLayerProp('color', this.value)" class="w-8 h-7 rounded-lg bg-transparent border border-slate-700 cursor-pointer" />
+              <div id="layer-shape-color-row" class="hidden p-2.5 rounded-xl bg-[#0a0f1c] border border-slate-800 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold text-slate-200">Color / Degradado</span>
+                  <label class="flex items-center gap-1.5 text-[11px] text-fuchsia-300 font-semibold cursor-pointer">
+                    <input id="layer-grad-enabled" type="checkbox" onchange="updateSelectedLayerProp('gradEnabled', this.checked)" class="accent-fuchsia-500 w-3.5 h-3.5" />
+                    <span>Degradado</span>
+                  </label>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-1.5 flex-1">
+                    <span class="text-[10px] text-slate-400">Color 1</span>
+                    <input id="layer-shape-color" type="color" value="#7c3aed" oninput="updateSelectedLayerProp('color', this.value)" class="w-8 h-7 rounded-lg bg-transparent border border-slate-700 cursor-pointer" />
+                  </div>
+                  <div id="layer-grad-color2-wrap" class="hidden flex items-center gap-1.5 flex-1">
+                    <span class="text-[10px] text-slate-400">Color 2</span>
+                    <input id="layer-shape-color2" type="color" value="#ec4899" oninput="updateSelectedLayerProp('color2', this.value)" class="w-8 h-7 rounded-lg bg-transparent border border-slate-700 cursor-pointer" />
+                  </div>
+                </div>
+                <div id="layer-grad-controls" class="hidden space-y-2">
+                  <div>
+                    <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">Ángulo del degradado</span><span id="layer-grad-angle-val" class="text-fuchsia-300 font-semibold">45°</span></div>
+                    <input id="layer-grad-angle" type="range" min="0" max="360" value="45" oninput="updateSelectedLayerProp('gradAngle', Number(this.value))" />
+                  </div>
+                  <div class="grid grid-cols-6 gap-1.5">
+                    <button onclick="applyShapeGradientPreset('#7c3aed','#ec4899',45)" title="Morado a Rosa (Lideresas)" class="h-6 rounded-md border border-white/20" style="background:linear-gradient(45deg,#7c3aed,#ec4899)"></button>
+                    <button onclick="applyShapeGradientPreset('#f59e0b','#ec4899',45)" title="Atardecer" class="h-6 rounded-md border border-white/20" style="background:linear-gradient(45deg,#f59e0b,#ec4899)"></button>
+                    <button onclick="applyShapeGradientPreset('#0284c7','#22d3ee',45)" title="Océano" class="h-6 rounded-md border border-white/20" style="background:linear-gradient(45deg,#0284c7,#22d3ee)"></button>
+                    <button onclick="applyShapeGradientPreset('#059669','#a3e635',45)" title="Esmeralda" class="h-6 rounded-md border border-white/20" style="background:linear-gradient(45deg,#059669,#a3e635)"></button>
+                    <button onclick="applyShapeGradientPreset('#000000','transparent',90)" title="Negro a Transparente" class="h-6 rounded-md border border-white/20" style="background:linear-gradient(90deg,#000000,transparent)"></button>
+                    <button onclick="applyShapeGradientPreset('#ffffff','transparent',90)" title="Blanco a Transparente" class="h-6 rounded-md border border-white/20" style="background:linear-gradient(90deg,#ffffff,transparent)"></button>
+                  </div>
+                </div>
               </div>
 
               <div>
@@ -709,7 +950,7 @@
                 </select>
               </div>
 
-              <div><div class="flex justify-between text-[11px] mb-1"><span>Tamaño / Escala</span><span id="layer-scale-val" class="text-violet-300 font-semibold">18%</span></div><input id="layer-scale" type="range" min="4" max="95" value="18" oninput="updateSelectedLayerProp('scale', Number(this.value))" /></div>
+              <div><div class="flex justify-between text-[11px] mb-1"><span>Tamaño / Escala</span><span id="layer-scale-val" class="text-violet-300 font-semibold">18%</span></div><input id="layer-scale" type="range" min="4" max="150" value="18" oninput="updateSelectedLayerProp('scale', Number(this.value))" /></div>
               <div><div class="flex justify-between text-[11px] mb-1"><span>Rotación</span><span id="layer-rot-val" class="text-violet-300 font-semibold">0°</span></div><input id="layer-rot" type="range" min="-180" max="180" value="0" oninput="updateSelectedLayerProp('rotation', Number(this.value))" /></div>
               <div><div class="flex justify-between text-[11px] mb-1"><span>Opacidad</span><span id="layer-opacity-val" class="text-violet-300 font-semibold">100%</span></div><input id="layer-opacity" type="range" min="10" max="100" value="100" oninput="updateSelectedLayerProp('opacity', Number(this.value))" /></div>
 
@@ -724,53 +965,25 @@
               </div>
             </div>
 
-            <div class="p-3.5 rounded-2xl bg-[#141c31] border border-slate-800 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Plantillas</span>
-                <button onclick="saveCurrentAsTemplate()" class="btn-pill px-2.5 py-1 text-[11px] bg-violet-600 text-white">+ Guardar</button>
+            <details class="group rounded-2xl bg-[#141c31] border border-slate-800 overflow-hidden">
+              <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-300 list-none">
+                <span>💾 Plantillas Guardadas</span>
+                <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+              </summary>
+              <div class="p-3 pt-1.5 space-y-2.5 border-t border-slate-800/80">
+                <button onclick="saveCurrentAsTemplate()" class="btn-pill w-full py-1.5 text-[11px] bg-violet-600 hover:bg-violet-500 text-white">+ Guardar diseño actual como plantilla</button>
+                <div id="templates-list" class="space-y-1.5"></div>
+                <div class="flex gap-2">
+                  <button onclick="exportTemplatesJSON()" class="btn-pill flex-1 py-1.5 text-[11px] bg-[#1b2540] border border-slate-700 text-slate-300">Exportar JSON</button>
+                  <button onclick="document.getElementById('import-tpl-input').click()" class="btn-pill flex-1 py-1.5 text-[11px] bg-[#1b2540] border border-slate-700 text-slate-300">Importar JSON</button>
+                  <input id="import-tpl-input" type="file" accept="application/json" class="hidden" onchange="importTemplatesJSON(event)" />
+                </div>
               </div>
-              <div id="templates-list" class="space-y-1.5"></div>
-              <div class="flex gap-2">
-                <button onclick="exportTemplatesJSON()" class="btn-pill flex-1 py-1.5 text-[11px] bg-[#1b2540] border border-slate-700 text-slate-300">Exportar JSON</button>
-                <button onclick="document.getElementById('import-tpl-input').click()" class="btn-pill flex-1 py-1.5 text-[11px] bg-[#1b2540] border border-slate-700 text-slate-300">Importar JSON</button>
-                <input id="import-tpl-input" type="file" accept="application/json" class="hidden" onchange="importTemplatesJSON(event)" />
-              </div>
-            </div>
+            </details>
           </div>
 
           <!-- TAB 6: EXPORTAR 1:1, MULTI-FORMATO & DRIVE -->
-          <div id="dock-export" class="dock-pane hidden space-y-4">
-            <div class="p-4 rounded-2xl bg-[#141c31] border border-slate-800 space-y-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-violet-300">Salida Máxima Fidelidad 1:1</span>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="text-[11px] text-slate-400 block mb-1">Formato</label>
-                  <select id="exp-format" class="w-full rounded-xl bg-[#0a0f1c] border border-slate-700 px-2 py-2 text-xs text-white">
-                    <option value="image/png">PNG (Sin pérdida 1:1)</option>
-                    <option value="image/jpeg" selected>JPG (Alta fidelidad)</option>
-                    <option value="image/webp">WEBP (Web moderno)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="text-[11px] text-slate-400 block mb-1">Resolución</label>
-                  <select id="exp-maxdim" class="w-full rounded-xl bg-[#0a0f1c] border border-slate-700 px-2 py-2 text-xs text-white">
-                    <option value="0" selected>Original 1:1 (Nativa)</option>
-                    <option value="2048">2048 px (Alta)</option>
-                    <option value="1600">1600 px (Redes)</option>
-                    <option value="1080">1080 px (IG/FB)</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label class="text-[11px] text-slate-400 block mb-1">Etiqueta de versión / lote (conserva originales)</label>
-                <input id="exp-suffix" type="text" value="v1" placeholder="Ej: logo_blanco, logo_aliados (vacío = nombre original)" class="w-full rounded-xl bg-[#0a0f1c] border border-slate-700 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-violet-500" />
-              </div>
-              <div>
-                <div class="flex justify-between text-[11px] mb-1"><span>Calidad JPG/WEBP</span><span id="exp-quality-val" class="text-violet-300 font-semibold">98%</span></div>
-                <input id="exp-quality" type="range" min="70" max="100" value="98" oninput="document.getElementById('exp-quality-val').textContent=this.value+'%'" />
-              </div>
-            </div>
-
+          <div id="dock-export" class="dock-pane hidden space-y-3">
             <div class="space-y-2">
               <button onclick="downloadCurrentPhoto()" class="btn-pill w-full py-2.5 text-xs bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-lg hover:brightness-110">
                 <i data-lucide="download" class="w-4 h-4"></i><span>Descargar foto actual (1:1 HD)</span>
@@ -791,8 +1004,48 @@
               </button>
             </div>
 
-            <div class="p-3.5 rounded-2xl bg-emerald-950/25 border border-emerald-500/30 space-y-2.5">
-              <div class="flex items-center gap-2"><i data-lucide="cloud-upload" class="w-4 h-4 text-emerald-400"></i><span class="text-xs font-bold text-emerald-200">Guardar en Google Drive</span></div>
+            <details class="group rounded-2xl bg-[#141c31] border border-slate-800 overflow-hidden">
+              <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-bold uppercase tracking-wider text-violet-300 list-none">
+                <span>⚙️ Formato, Calidad y Etiqueta</span>
+                <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+              </summary>
+              <div class="p-3.5 pt-2 space-y-3 border-t border-slate-800/80">
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="text-[11px] text-slate-400 block mb-1">Formato</label>
+                    <select id="exp-format" class="w-full rounded-xl bg-[#0a0f1c] border border-slate-700 px-2 py-2 text-xs text-white">
+                      <option value="image/png">PNG (Sin pérdida 1:1)</option>
+                      <option value="image/jpeg" selected>JPG (Alta fidelidad)</option>
+                      <option value="image/webp">WEBP (Web moderno)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-[11px] text-slate-400 block mb-1">Resolución</label>
+                    <select id="exp-maxdim" class="w-full rounded-xl bg-[#0a0f1c] border border-slate-700 px-2 py-2 text-xs text-white">
+                      <option value="0" selected>Original 1:1 (Nativa)</option>
+                      <option value="2048">2048 px (Alta)</option>
+                      <option value="1600">1600 px (Redes)</option>
+                      <option value="1080">1080 px (IG/FB)</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-[11px] text-slate-400 block mb-1">Etiqueta de versión / lote</label>
+                  <input id="exp-suffix" type="text" value="v1" placeholder="Ej: logo_blanco, logo_aliados" class="w-full rounded-xl bg-[#0a0f1c] border border-slate-700 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-violet-500" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1"><span>Calidad JPG/WEBP</span><span id="exp-quality-val" class="text-violet-300 font-semibold">98%</span></div>
+                  <input id="exp-quality" type="range" min="70" max="100" value="98" oninput="document.getElementById('exp-quality-val').textContent=this.value+'%'" />
+                </div>
+              </div>
+            </details>
+
+            <details open class="group rounded-2xl bg-emerald-950/25 border border-emerald-500/30 overflow-hidden">
+              <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-bold text-emerald-200 list-none">
+                <span class="flex items-center gap-2"><i data-lucide="cloud-upload" class="w-4 h-4 text-emerald-400"></i><span>Guardar en Google Drive</span></span>
+                <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+              </summary>
+              <div class="p-3.5 pt-2 space-y-2.5 border-t border-emerald-500/20">
               <input id="exp-drive-folder" type="text" value="Editadas_Studio" placeholder="Subcarpeta (ej: Lote_Logo_Blanco)" class="w-full rounded-xl bg-[#0a0f1c] border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
               <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
                 <input id="exp-drive-replace" type="checkbox" class="accent-emerald-500" />
@@ -806,7 +1059,8 @@
                   <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i><span>Subir lote</span>
                 </button>
               </div>
-            </div>
+              </div>
+            </details>
           </div>
 
         </div>
@@ -1399,6 +1653,7 @@
               viewUrl: f.viewUrl || `https://drive.google.com/file/d/${f.id}/view`,
               downloadUrl: f.downloadUrl || `https://drive.google.com/uc?export=download&id=${f.id}`,
               checked: prev ? prev.checked : true, tag: prev ? prev.tag : '',
+              orientation: prev ? prev.orientation : '', aspectRatio: prev ? prev.aspectRatio : 0,
               edits: prev ? prev.edits : defaultEdits()
             };
           });
@@ -1424,6 +1679,7 @@
         const act = getActiveAlbum();
         if (act && (!state.activePhotoId || !act.photos.some(p => p.id === state.activePhotoId))) state.activePhotoId = act.photos[0]?.id || null;
 
+        await idbRefreshCachedKeys();
         const total = driveAlbums.reduce((s, a) => s + a.photos.length, 0);
         btnLabel.textContent = `Drive ✓ (${driveAlbums.length} · ${total})`;
         if (manual) showToast(`Drive sincronizado: ${total} imágenes`, 'ok');
@@ -1446,7 +1702,172 @@
       });
     }
 
-    // Fetches 100% Original 1:1 bytes from Drive Apps Script (deduplicated & cached in RAM)
+    // =========================================================================
+    // PERSISTENT INDEXEDDB MEDIA CACHE (Survives page refresh — Zero re-download)
+    // =========================================================================
+    const MEDIA_DB_NAME = 'LideresasMediaCacheDB';
+    const MEDIA_DB_STORE = 'drive_photos';
+    const MEDIA_DB_MAX_ITEMS = 120;
+    const cachedDriveIds = new Set();
+    let _mediaDbPromise = null;
+
+    function openMediaCacheDB() {
+      if (_mediaDbPromise) return _mediaDbPromise;
+      if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+      _mediaDbPromise = new Promise(resolve => {
+        try {
+          const req = indexedDB.open(MEDIA_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(MEDIA_DB_STORE)) {
+              const st = db.createObjectStore(MEDIA_DB_STORE, { keyPath: 'id' });
+              st.createIndex('ts', 'ts', { unique: false });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+      return _mediaDbPromise;
+    }
+
+    async function idbRefreshCachedKeys() {
+      const db = await openMediaCacheDB();
+      if (!db) return cachedDriveIds;
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(MEDIA_DB_STORE, 'readonly');
+          const req = tx.objectStore(MEDIA_DB_STORE).getAllKeys();
+          req.onsuccess = () => {
+            cachedDriveIds.clear();
+            (req.result || []).forEach(k => cachedDriveIds.add(String(k)));
+            updateCacheHeaderPill();
+            resolve(cachedDriveIds);
+          };
+          req.onerror = () => resolve(cachedDriveIds);
+        } catch { resolve(cachedDriveIds); }
+      });
+    }
+
+    async function idbGetPhotoBlob(driveId) {
+      if (!driveId) return null;
+      const db = await openMediaCacheDB();
+      if (!db) return null;
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(MEDIA_DB_STORE, 'readonly');
+          const req = tx.objectStore(MEDIA_DB_STORE).get(String(driveId));
+          req.onsuccess = () => resolve(req.result?.blob || null);
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+
+    async function idbPutPhotoBlob(driveId, blob) {
+      if (!driveId || !blob) return;
+      cachedDriveIds.add(String(driveId));
+      updateCacheHeaderPill();
+      const db = await openMediaCacheDB();
+      if (!db) return;
+      try {
+        await new Promise(resolve => {
+          const tx = db.transaction(MEDIA_DB_STORE, 'readwrite');
+          tx.objectStore(MEDIA_DB_STORE).put({ id: String(driveId), blob, size: blob.size || 0, ts: Date.now() });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+        if (cachedDriveIds.size > MEDIA_DB_MAX_ITEMS) {
+          const tx = db.transaction(MEDIA_DB_STORE, 'readwrite');
+          const idx = tx.objectStore(MEDIA_DB_STORE).index('ts');
+          const curReq = idx.openCursor();
+          let toDelete = cachedDriveIds.size - MEDIA_DB_MAX_ITEMS;
+          curReq.onsuccess = () => {
+            const c = curReq.result;
+            if (c && toDelete > 0) {
+              cachedDriveIds.delete(String(c.primaryKey));
+              c.delete();
+              toDelete--;
+              c.continue();
+            }
+          };
+        }
+      } catch {}
+    }
+
+    async function clearLocalMediaCache() {
+      const count = cachedDriveIds.size;
+      if (!count) return showToast('No hay fotos de Drive en caché local', 'info');
+      if (!confirm(`¿Liberar las ${count} foto(s) de Drive guardadas en caché local de este dispositivo? (Tus archivos en Google Drive no se borran).`)) return;
+      const db = await openMediaCacheDB();
+      if (db) {
+        await new Promise(resolve => {
+          try {
+            const tx = db.transaction(MEDIA_DB_STORE, 'readwrite');
+            tx.objectStore(MEDIA_DB_STORE).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch { resolve(); }
+        });
+      }
+      cachedDriveIds.clear();
+      imgCache.clear();
+      updateCacheHeaderPill();
+      renderLeftGallery();
+      showToast('Caché local liberada con éxito', 'ok');
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = String(dataUrl).split(',');
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+      const bin = atob(parts[1] || '');
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    function getPhotoCacheStatus(p) {
+      if (!p) return 'cloud';
+      if (p.localUrl || p.source === 'local') return 'local';
+      if (imgCache.has(p.id) || (p.driveId && cachedDriveIds.has(String(p.driveId)))) return 'local';
+      if (pendingOriginalFetches.has(p.id)) return 'downloading';
+      return 'cloud';
+    }
+
+    function buildCacheBadgeMarkup(status, isNativeLocal = false) {
+      if (status === 'local') {
+        const title = isNativeLocal
+          ? 'Archivo local del dispositivo (0 ms)'
+          : 'Descargada en caché local (no se vuelve a descargar al refrescar)';
+        return `<span data-cache-badge="local" title="${title}" class="cache-badge absolute top-1.5 left-8 w-5 h-5 rounded-md bg-emerald-500/90 border border-emerald-200/80 text-slate-950 flex items-center justify-center shadow"><svg viewBox="0 0 24 24" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`;
+      }
+      if (status === 'downloading') {
+        return `<span data-cache-badge="downloading" title="Descargando Original 1:1 desde Google Drive..." class="cache-badge absolute top-1.5 left-8 w-5 h-5 rounded-md bg-amber-500/90 border border-amber-200/80 text-slate-950 flex items-center justify-center shadow"><svg viewBox="0 0 24 24" class="w-3 h-3 animate-spin" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>`;
+      }
+      return `<span data-cache-badge="cloud" title="En la nube (Google Drive · se descargará al abrir)" class="cache-badge absolute top-1.5 left-8 w-5 h-5 rounded-md bg-black/75 border border-sky-400/45 text-sky-300 flex items-center justify-center shadow"><svg viewBox="0 0 24 24" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></span>`;
+    }
+
+    function updateCacheHeaderPill() {
+      const pill = document.getElementById('gallery-cache-pill');
+      if (!pill) return;
+      const n = cachedDriveIds.size;
+      pill.textContent = `💾 ${n} offline`;
+      pill.classList.toggle('hidden', n === 0);
+    }
+
+    function updateGalleryCardCacheBadge(photoId, status, isNativeLocal = false) {
+      const strip = document.getElementById('gallery-strip');
+      if (!strip || !strip.querySelector) return;
+      const card = strip.querySelector(`[data-photo-id="${photoId}"]`);
+      if (!card) return;
+      const old = card.querySelector('.cache-badge');
+      const wrap = document.createElement('div');
+      wrap.innerHTML = buildCacheBadgeMarkup(status, isNativeLocal);
+      const nextEl = wrap.firstElementChild;
+      if (old && nextEl) old.replaceWith(nextEl);
+      else if (nextEl) card.appendChild(nextEl);
+    }
+
+    // Fetches 100% Original 1:1 bytes from Local -> IndexedDB Cache -> Drive Apps Script (deduplicated)
     function fetchDriveOriginal1to1(photo) {
       if (!photo) return Promise.resolve(null);
       if (imgCache.has(photo.id)) return Promise.resolve(imgCache.get(photo.id));
@@ -1458,24 +1879,51 @@
             const im = await _loadImgTag(photo.localUrl, false);
             photo._qualityLabel = 'Original 1:1 (Local)';
             lruSet(imgCache, photo.id, im, MAX_IMG_CACHE);
+            updateGalleryCardCacheBadge(photo.id, 'local', true);
             return im;
           } catch {}
         }
         if (photo.driveId) {
+          // 1) Check persistent IndexedDB cache first (0 network, survives refresh!)
+          try {
+            const cachedBlob = await idbGetPhotoBlob(photo.driveId);
+            if (cachedBlob) {
+              const objUrl = URL.createObjectURL(cachedBlob);
+              try {
+                const im = await _loadImgTag(objUrl, false);
+                photo._qualityLabel = 'Original 1:1 (Caché local ✓)';
+                lruSet(imgCache, photo.id, im, MAX_IMG_CACHE);
+                cachedDriveIds.add(String(photo.driveId));
+                updateGalleryCardCacheBadge(photo.id, 'local', false);
+                if (getActivePhoto()?.id === photo.id && state.mode === 'editor') renderCanvas();
+                return im;
+              } finally {
+                URL.revokeObjectURL(objUrl);
+              }
+            }
+          } catch {}
+
+          // 2) Not in local cache -> download from Drive Apps Script & persist in IndexedDB
+          updateGalleryCardCacheBadge(photo.id, 'downloading', false);
           try {
             const r = await fetch(`${state.driveEndpoint}?action=file&id=${encodeURIComponent(photo.driveId)}`);
             if (r.ok) {
               const j = await r.json();
               if (j && j.dataUrl) {
                 const im = await _loadImgTag(j.dataUrl, false);
-                photo._qualityLabel = 'Original 1:1 (Drive)';
+                photo._qualityLabel = 'Original 1:1 (Descargada ✓)';
                 lruSet(imgCache, photo.id, im, MAX_IMG_CACHE);
-                // Silently upgrade active canvas if user is still viewing this photo
+                try {
+                  const blob = dataUrlToBlob(j.dataUrl);
+                  idbPutPhotoBlob(photo.driveId, blob);
+                } catch {}
+                updateGalleryCardCacheBadge(photo.id, 'local', false);
                 if (getActivePhoto()?.id === photo.id && state.mode === 'editor') renderCanvas();
                 return im;
               }
             }
           } catch {}
+          updateGalleryCardCacheBadge(photo.id, 'cloud', false);
         }
         // Fallback to high-res CDN if Apps Script proxy unreachable
         for (const item of [{ u: photo.hdUrl, q: 'Alta Res (Drive)' }, { u: photo.thumbUrl, q: 'Vista previa' }].filter(x => x.u)) {
@@ -1490,12 +1938,15 @@
     }
 
     // Progressive 2-stage loader:
+    // - If already in IndexedDB local cache: loads 100% Original 1:1 directly in ~15ms (zero network!).
     // - requireOriginal=true (Export/Download/AI): ALWAYS waits for 100% Original 1:1 file.
     // - requireOriginal=false (Interactive Preview): Shows instant CDN w1600 (~150ms) while upgrading to 1:1 in background!
     async function loadImageSafe(photo, requireOriginal = false) {
       if (!photo) return null;
       if (imgCache.has(photo.id)) return imgCache.get(photo.id);
-      if (photo.localUrl || requireOriginal) return await fetchDriveOriginal1to1(photo);
+      if (photo.localUrl || requireOriginal || (photo.driveId && cachedDriveIds.has(String(photo.driveId)))) {
+        return await fetchDriveOriginal1to1(photo);
+      }
 
       // Start silent background download of 100% Original 1:1 right away
       fetchDriveOriginal1to1(photo);
@@ -1910,8 +2361,11 @@
         const src = p.localUrl || p.thumbUrl || p.hdUrl;
         const pBoxes = !inBox ? getPhotoBoxes(p.id, alb.id) : [];
         const boxDotsHtml = pBoxes.length ? `<div class="flex items-center gap-0.5 mb-0.5 flex-wrap">${pBoxes.slice(0, 2).map(b => `<span class="px-1 py-0.2 rounded text-[8.5px] font-bold text-white truncate max-w-[72px]" style="background:${escapeHtml(b.color)}cc">${escapeHtml(b.name)}</span>`).join('')}</div>` : '';
-        return `<div class="photo-card ${active ? 'active' : ''}" onclick="selectPhoto('${p.id}')">
+        const cStatus = getPhotoCacheStatus(p);
+        const cacheBadgeHtml = buildCacheBadgeMarkup(cStatus, !!(p.localUrl || p.source === 'local'));
+        return `<div class="photo-card ${active ? 'active' : ''}" data-photo-id="${escapeHtml(p.id)}" onclick="selectPhoto('${p.id}')">
           <img src="${escapeHtml(src)}" alt="${escapeHtml(p.name)}" loading="lazy" onload="detectPhotoOrientation('${p.id}', this)" />
+          ${cacheBadgeHtml}
           ${p.orientation ? `<span class="ori-tag absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md text-[9px] font-extrabold bg-black/75 border border-white/20 ${p.orientation === 'H' ? 'text-sky-300' : p.orientation === 'V' ? 'text-pink-300' : 'text-amber-300'}">${p.orientation}</span>` : ''}
           ${inBox ? `<button onclick="event.stopPropagation(); removePhotoFromBox('${state.activeBoxId}', '${p.id}')" title="Quitar de esta caja" class="absolute top-8 right-1.5 w-5 h-5 rounded-md bg-black/75 border border-white/20 text-slate-300 hover:text-rose-400 flex items-center justify-center text-[11px] font-bold">×</button>` : ''}
           <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-2 py-1.5">
@@ -2083,39 +2537,246 @@
       pushHistory(); renderCanvas(); showToast('Logos alineados al pie', 'ok');
     }
 
-    // Text, Shapes & QR
+    // 68 Curated Design & Brand Fonts Catalog + Safe On-Demand Loader
+    const FONT_CATALOG = [
+      { group: 'Marcas / Diseño Pro (16)', fonts: ['Helvetica Neue','Arimo','Archivo','Space Grotesk','Jost','Figtree','Manrope','Sora','Barlow','Bricolage Grotesque','Instrument Sans','League Spartan','EB Garamond','Baskervville','Tenor Sans','Josefin Sans'] },
+      { group: 'Modernas / Sans (12)', fonts: ['Montserrat','Poppins','Inter','Raleway','Nunito','Outfit','Plus Jakarta Sans','DM Sans','Quicksand','Urbanist','Rubik','Work Sans'] },
+      { group: 'Titulares / Impacto (10)', fonts: ['Oswald','Bebas Neue','Anton','Archivo Black','Righteous','Teko','Barlow Condensed','Bungee','Black Ops One','Russo One'] },
+      { group: 'Elegantes / Serif (10)', fonts: ['Playfair Display','Cinzel','Lora','Merriweather','Cormorant Garamond','Abril Fatface','DM Serif Display','Bodoni Moda','Libre Baskerville','Prata'] },
+      { group: 'Manuscritas / Script (10)', fonts: ['Dancing Script','Pacifico','Great Vibes','Satisfy','Caveat','Sacramento','Kaushan Script','Alex Brush','Yellowtail','Allura'] },
+      { group: 'Creativas / Display (10)', fonts: ['Fredoka','Lobster','Permanent Marker','Amatic SC','Bangers','Press Start 2P','Comfortaa','Syne','Monoton','Alfa Slab One'] }
+    ];
+    const NATIVE_FONT_STACKS = {
+      'Helvetica Neue': { css: "'Helvetica Neue', Helvetica, 'Arimo', Arial, sans-serif", googleFallback: 'Arimo' }
+    };
+    const FONT_BRAND_HINTS = {
+      'Helvetica Neue': 'Swiss · Apple / BMW',
+      'Arimo': 'Estilo Helvetica',
+      'Archivo': 'Estilo Univers / Swiss',
+      'Space Grotesk': 'Tech · Diseño Pro',
+      'Jost': 'Estilo Futura · Nike / LV',
+      'Figtree': 'Estilo Avenir / Circular',
+      'Manrope': 'Estilo Proxima / UI',
+      'Sora': 'Branding Tech',
+      'Barlow': 'Estilo DIN · Adidas',
+      'Bricolage Grotesque': 'Agencias · Editorial',
+      'Instrument Sans': 'Minimal · Marcas',
+      'League Spartan': 'Estilo Avant Garde',
+      'EB Garamond': 'Garamond · Lujo',
+      'Baskervville': 'Editorial · Moda',
+      'Tenor Sans': 'Moda · Cosmética',
+      'Josefin Sans': 'Geométrica · Lujo'
+    };
+    function getFontCssStack(fontName) {
+      const fn = fontName || 'Montserrat';
+      if (NATIVE_FONT_STACKS[fn]) return NATIVE_FONT_STACKS[fn].css;
+      return `"${fn}", sans-serif`;
+    }
+    const _loadedFonts = new Set(['Montserrat','Playfair Display','Poppins','Oswald','Dancing Script','Inter']);
+
+    let _fontPickerCat = 'all';
+    const _previewGroupsLoaded = new Set();
+
+    function preloadFontPreviewGroup(catIdx) {
+      const groups = catIdx === 'all' ? FONT_CATALOG.map((_, i) => i) : [Number(catIdx)];
+      groups.forEach(idx => {
+        if (_previewGroupsLoaded.has(idx) || !FONT_CATALOG[idx]) return;
+        _previewGroupsLoaded.add(idx);
+        try {
+          const uniqueGoogleFonts = [...new Set(
+            FONT_CATALOG[idx].fonts.map(f => NATIVE_FONT_STACKS[f]?.googleFallback || f)
+          )];
+          const famParams = uniqueGoogleFonts
+            .map(f => 'family=' + encodeURIComponent(f).replace(/%20/g, '+'))
+            .join('&');
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = `https://fonts.googleapis.com/css2?${famParams}&display=swap`;
+          document.head?.appendChild(link);
+        } catch {}
+      });
+    }
+
+    function toggleFontPicker(force = null) {
+      const dr = document.getElementById('font-picker-drawer');
+      if (!dr) return;
+      const show = force !== null ? force : dr.classList.contains('hidden');
+      dr.classList.toggle('hidden', !show);
+      if (show) {
+        preloadFontPreviewGroup(_fontPickerCat);
+        renderFontPickerGrid();
+      }
+    }
+
+    function setFontPickerCat(cat) {
+      _fontPickerCat = cat;
+      document.querySelectorAll('.fcat-btn').forEach(b => {
+        const act = String(b.dataset.fcat) === String(cat);
+        const isMarcas = String(b.dataset.fcat) === '0';
+        b.className = 'fcat-btn px-2 py-0.5 rounded-md text-[10px] ' + (act ? 'font-bold bg-violet-600 text-white' : (isMarcas ? 'font-semibold bg-[#151d32] text-amber-300' : 'font-semibold bg-[#151d32] text-slate-300'));
+      });
+      preloadFontPreviewGroup(cat);
+      renderFontPickerGrid();
+    }
+
+    function pickVisualFont(fontName) {
+      updateSelectedText('fontFamily', fontName);
+      const lbl = document.getElementById('txt-font-preview-label');
+      if (lbl) { lbl.textContent = fontName; lbl.style.fontFamily = getFontCssStack(fontName); }
+      const hid = document.getElementById('txt-font');
+      if (hid) hid.value = fontName;
+      toggleFontPicker(false);
+    }
+
+    function renderFontPickerGrid() {
+      const listEl = document.getElementById('font-picker-list');
+      if (!listEl) return;
+      const q = (document.getElementById('font-search-input')?.value || '').trim().toLowerCase();
+      const curFont = getSelectedLayer()?.fontFamily || 'Montserrat';
+      const groups = _fontPickerCat === 'all' ? FONT_CATALOG : [FONT_CATALOG[Number(_fontPickerCat)]].filter(Boolean);
+      const rows = [];
+      groups.forEach(g => {
+        const shortCat = g.group.split(' ')[0];
+        g.fonts.forEach(f => {
+          const hint = FONT_BRAND_HINTS[f] || shortCat;
+          if (q && !f.toLowerCase().includes(q) && !shortCat.toLowerCase().includes(q) && !hint.toLowerCase().includes(q)) return;
+          const act = f === curFont;
+          const cssStack = getFontCssStack(f).replace(/"/g, "'");
+          rows.push(`<button type="button" onclick="pickVisualFont('${escapeHtml(f)}')" class="w-full px-3 py-2 rounded-lg border text-left flex items-center justify-between gap-2 transition ${act ? 'bg-violet-600/30 border-violet-400 text-white' : 'bg-[#141c31] border-slate-800 text-slate-100 hover:border-violet-500/60'}">
+            <span class="text-[16px] leading-snug truncate" style="font-family:${cssStack}">${escapeHtml(f)}</span>
+            <span class="text-[9.5px] ${FONT_BRAND_HINTS[f] ? 'text-amber-300/90 font-medium' : 'uppercase tracking-wider text-slate-400'} shrink-0">${escapeHtml(hint)}</span>
+          </button>`);
+        });
+      });
+      listEl.innerHTML = rows.length ? rows.join('') : '<p class="text-[11px] text-slate-500 text-center py-4">Sin resultados</p>';
+    }
+
+    function populateFontSelect() {
+      const lbl = document.getElementById('txt-font-preview-label');
+      const l = getSelectedLayer();
+      if (lbl && l && l.type === 'text') {
+        const fn = l.fontFamily || 'Montserrat';
+        lbl.textContent = fn;
+        lbl.style.fontFamily = getFontCssStack(fn);
+      }
+    }
+
+    function ensureGoogleFontLoaded(fontName) {
+      const gf = NATIVE_FONT_STACKS[fontName]?.googleFallback || fontName;
+      if (!gf || _loadedFonts.has(gf)) return;
+      _loadedFonts.add(gf);
+      try {
+        const enc = encodeURIComponent(gf).replace(/%20/g, '+');
+        // Base regular stylesheet (100% HTTP 200 for every Google Font including 400-only display/script fonts)
+        const linkBase = document.createElement('link');
+        linkBase.rel = 'stylesheet';
+        linkBase.href = `https://fonts.googleapis.com/css2?family=${enc}&display=swap`;
+        document.head?.appendChild(linkBase);
+        // Optional bold weight stylesheet (ignored silently if font is 400-only)
+        const linkBold = document.createElement('link');
+        linkBold.rel = 'stylesheet';
+        linkBold.href = `https://fonts.googleapis.com/css2?family=${enc}:wght@700&display=swap`;
+        document.head?.appendChild(linkBold);
+        if (document.fonts && document.fonts.load) {
+          document.fonts.load(`400 32px "${gf}"`).then(() => { renderCanvas(); }).catch(() => {});
+          document.fonts.load(`700 32px "${gf}"`).then(() => { renderCanvas(); }).catch(() => {});
+        }
+      } catch {}
+    }
+
+    // Text, Presets, Shapes & QR
+    function createBaseTextLayer(overrides = {}) {
+      return Object.assign({
+        id: uid('txt'), type: 'text', name: 'Texto',
+        text: 'LIDERESAS EN ACCIÓN',
+        fontFamily: 'Montserrat', fontSize: 56, align: 'center',
+        bold: true, italic: false, uppercase: false, underline: false,
+        lineHeight: 1.2, letterSpacing: 0,
+        color: '#ffffff', color2: '#ec4899', gradEnabled: false, gradAngle: 45,
+        bgEnabled: false, bgColor: '#7c3aed',
+        stroke: false, strokeColor: '#000000', strokeWidth: 5,
+        shadow: true, shadowColor: '#000000', shadowBlur: 12,
+        x: 0.5, y: 0.28, scale: 100, rotation: 0, opacity: 100, blendMode: 'source-over', visible: true
+      }, overrides);
+    }
+
     function addTextLayer(kind) {
       const p = getActivePhoto(); if (!p) return showToast('Selecciona primero una foto', 'err');
       const isBadge = kind === 'badge';
-      const layer = {
-        id: uid('txt'), type: 'text', name: isBadge ? 'Etiqueta' : 'Titular',
+      const layer = createBaseTextLayer({
+        name: isBadge ? 'Etiqueta' : 'Titular',
         text: isBadge ? 'BARRANCA • 2026' : 'LIDERESAS EN ACCIÓN',
-        fontFamily: isBadge ? 'Montserrat' : 'Bebas Neue', fontSize: isBadge ? 34 : 68, align: 'center',
-        color: '#ffffff', bgEnabled: isBadge, bgColor: '#7c3aed', stroke: !isBadge, shadow: true,
-        x: 0.5, y: isBadge ? 0.14 : 0.26, scale: 100, rotation: 0, opacity: 100, blendMode: 'source-over', visible: true
+        fontFamily: isBadge ? 'Montserrat' : 'Bebas Neue',
+        fontSize: isBadge ? 34 : 68,
+        letterSpacing: isBadge ? 2 : 1,
+        bgEnabled: isBadge, stroke: !isBadge,
+        y: isBadge ? 0.14 : 0.26
+      });
+      ensureGoogleFontLoaded(layer.fontFamily);
+      p.edits.layers.push(layer); state.selectedLayerId = layer.id; setDockTab('text');
+      pushHistory(); renderLeftGallery(); syncRightDockControls(); renderCanvas();
+    }
+
+    function addTextPreset(presetId) {
+      const p = getActivePhoto(); if (!p) return showToast('Selecciona primero una foto', 'err');
+      const presets = {
+        lideresas: { name: 'Titular Lideresas', text: 'RED DE LIDERESAS\\nBARRANCA', fontFamily: 'Montserrat', fontSize: 58, bold: true, uppercase: true, letterSpacing: 2, lineHeight: 1.1, gradEnabled: true, color: '#e9d5ff', color2: '#f472b6', gradAngle: 45, shadow: true, shadowColor: '#1e1b4b', shadowBlur: 16, stroke: true, strokeColor: '#3b0764', strokeWidth: 4 },
+        impacto:   { name: 'Impacto Urbano', text: '¡GRAN EVENTO!\\nPARTICIPA HOY', fontFamily: 'Anton', fontSize: 66, uppercase: true, letterSpacing: 1.5, lineHeight: 1.05, gradEnabled: true, color: '#fde047', color2: '#f97316', gradAngle: 90, stroke: true, strokeColor: '#000000', strokeWidth: 8, shadow: true, shadowColor: '#000000', shadowBlur: 10 },
+        editorial: { name: 'Elegante Serif', text: 'Voces que\\nTransforman', fontFamily: 'Playfair Display', fontSize: 62, italic: true, lineHeight: 1.15, letterSpacing: 1, gradEnabled: true, color: '#fef3c7', color2: '#f59e0b', gradAngle: 45, shadow: true, shadowColor: '#000000', shadowBlur: 14 },
+        script:    { name: 'Script Neón', text: 'Con fuerza y corazón', fontFamily: 'Dancing Script', fontSize: 70, bold: true, color: '#ffffff', shadow: true, shadowColor: '#ec4899', shadowBlur: 28, stroke: false },
+        neon:      { name: 'Cyber Neón', text: 'EN VIVO • 2026', fontFamily: 'Righteous', fontSize: 56, uppercase: true, letterSpacing: 3, color: '#e0f2fe', stroke: true, strokeColor: '#06b6d4', strokeWidth: 3, shadow: true, shadowColor: '#22d3ee', shadowBlur: 32 },
+        capsula:   { name: 'Cápsula Pro', text: 'CONVOCATORIA ABIERTA', fontFamily: 'Poppins', fontSize: 32, bold: true, uppercase: true, letterSpacing: 2.5, color: '#ffffff', bgEnabled: true, bgColor: '#7c3aed', shadow: true, shadowBlur: 10, y: 0.14 },
+        cita:      { name: 'Cita Revista', text: '“Juntas construimos una\\ncomunidad más justa y fuerte”', fontFamily: 'Lora', fontSize: 38, italic: true, align: 'justify', lineHeight: 1.35, color: '#f8fafc', bgEnabled: true, bgColor: '#0f172a', shadow: false },
+        retro:     { name: 'Cartel Retro', text: 'Barranca\\nPresente', fontFamily: 'Lobster', fontSize: 68, lineHeight: 1.08, gradEnabled: true, color: '#fda4af', color2: '#fde047', gradAngle: 30, stroke: true, strokeColor: '#4c0519', strokeWidth: 6, shadow: true, shadowColor: '#4c0519', shadowBlur: 6 }
       };
+      const cfg = presets[presetId] || presets.lideresas;
+      const layer = createBaseTextLayer(cfg);
+      ensureGoogleFontLoaded(layer.fontFamily);
       p.edits.layers.push(layer); state.selectedLayerId = layer.id; setDockTab('text');
       pushHistory(); renderLeftGallery(); syncRightDockControls(); renderCanvas();
     }
 
     function addCivicPreset(label, bgColor) {
       const p = getActivePhoto(); if (!p) return showToast('Selecciona primero una foto', 'err');
-      const layer = { id: uid('txt'), type: 'text', name: label, text: label, fontFamily: 'Montserrat', fontSize: 34, align: 'center', color: '#ffffff', bgEnabled: true, bgColor, stroke: false, shadow: true, x: 0.5, y: 0.12, scale: 100, rotation: 0, opacity: 100, blendMode: 'source-over', visible: true };
+      const layer = createBaseTextLayer({ name: label, text: label, fontFamily: 'Montserrat', fontSize: 34, letterSpacing: 1.5, bgEnabled: true, bgColor, y: 0.12 });
       p.edits.layers.push(layer); state.selectedLayerId = layer.id;
       pushHistory(); renderLeftGallery(); syncRightDockControls(); renderCanvas();
     }
 
     function addShapeLayer(shape) {
       const p = getActivePhoto(); if (!p) return showToast('Selecciona primero una foto', 'err');
+      const meta = {
+        bar:     { name: 'Barra Pie',      y: 0.91, scale: 98,  hr: 0.14, op: 88, grad: true,  c1: '#7c3aed', c2: '#ec4899', ang: 0 },
+        wave:    { name: 'Ola Pie',        y: 0.89, scale: 102, hr: 0.22, op: 92, grad: true,  c1: '#7c3aed', c2: '#db2777', ang: 25 },
+        diag:    { name: 'Corte Diagonal', y: 0.88, scale: 102, hr: 0.24, op: 90, grad: true,  c1: '#4c1d95', c2: '#7c3aed', ang: 15 },
+        pill:    { name: 'Cinta',          y: 0.50, scale: 48,  hr: 0.24, op: 92, grad: true,  c1: '#7c3aed', c2: '#ec4899', ang: 0 },
+        ribbon:  { name: 'Listón',         y: 0.14, scale: 58,  hr: 0.22, op: 95, grad: true,  c1: '#db2777', c2: '#f59e0b', ang: 0 },
+        arch:    { name: 'Arco',           y: 0.50, scale: 40,  hr: 1.25, op: 85, grad: true,  c1: '#7c3aed', c2: '#06b6d4', ang: 90 },
+        circle:  { name: 'Círculo',        y: 0.50, scale: 26,  hr: 1.00, op: 90, grad: true,  c1: '#7c3aed', c2: '#ec4899', ang: 45 },
+        star:    { name: 'Sello Estrella', y: 0.20, scale: 24,  hr: 1.00, op: 95, grad: true,  c1: '#f59e0b', c2: '#ec4899', ang: 45 },
+        blob:    { name: 'Forma Orgánica', y: 0.50, scale: 44,  hr: 0.78, op: 82, grad: true,  c1: '#8b5cf6', c2: '#06b6d4', ang: 45 },
+        diamond: { name: 'Rombo',          y: 0.50, scale: 26,  hr: 1.00, op: 90, grad: true,  c1: '#7c3aed', c2: '#38bdf8', ang: 45 },
+        hex:     { name: 'Hexágono',       y: 0.50, scale: 28,  hr: 1.00, op: 90, grad: true,  c1: '#6d28d9', c2: '#ec4899', ang: 45 },
+        frame:   { name: 'Marco Hueco',    y: 0.50, scale: 88,  hr: 0.88, op: 95, grad: true,  c1: '#ffffff', c2: '#c084fc', ang: 45 }
+      }[shape] || { name: 'Forma', y: 0.5, scale: 30, hr: 1, op: 90, grad: false, c1: '#7c3aed', c2: '#ec4899', ang: 45 };
       const layer = {
-        id: uid('shp'), type: 'shape', shape, name: shape === 'bar' ? 'Barra Pie' : shape === 'pill' ? 'Cinta' : 'Círculo',
-        color: '#7c3aed', x: 0.5, y: shape === 'bar' ? 0.91 : 0.5,
-        scale: shape === 'bar' ? 96 : shape === 'pill' ? 46 : 22,
-        heightRatio: shape === 'bar' ? 0.14 : shape === 'pill' ? 0.24 : 1,
-        rotation: 0, opacity: shape === 'bar' ? 85 : 90, blendMode: 'source-over', visible: true
+        id: uid('shp'), type: 'shape', shape, name: meta.name,
+        color: meta.c1, color2: meta.c2, gradEnabled: meta.grad, gradAngle: meta.ang,
+        x: 0.5, y: meta.y, scale: meta.scale, heightRatio: meta.hr,
+        rotation: 0, opacity: meta.op, blendMode: 'source-over', visible: true
       };
       p.edits.layers.push(layer); state.selectedLayerId = layer.id;
       pushHistory(); renderLeftGallery(); syncRightDockControls(); renderCanvas();
+      showToast(`${meta.name} añadida (personaliza color/degradado en Capas)`, 'ok');
+    }
+
+    function applyShapeGradientPreset(c1, c2, ang = 45) {
+      const l = getSelectedLayer(); if (!l) return;
+      l.gradEnabled = true;
+      l.color = c1;
+      l.color2 = c2;
+      l.gradAngle = ang;
+      pushHistory(); syncRightDockControls(); renderCanvas();
     }
 
     function addQRLayer() {
@@ -2145,9 +2806,26 @@
     function updateSelectedText(prop, val) {
       const l = getSelectedLayer(); if (!l || l.type !== 'text') return;
       l[prop] = val;
-      if (prop === 'text') l.name = val.split('\n')[0].slice(0, 24) || 'Texto';
+      if (prop === 'fontFamily') ensureGoogleFontLoaded(val);
+      if (prop === 'text') l.name = val.split(String.fromCharCode(10))[0].slice(0, 24) || 'Texto';
       if (prop === 'fontSize') document.getElementById('txt-size-val').textContent = val + ' px';
+      if (prop === 'lineHeight') document.getElementById('txt-lh-val').textContent = Number(val).toFixed(2);
+      if (prop === 'letterSpacing') document.getElementById('txt-ls-val').textContent = val + ' px';
+      if (prop === 'gradAngle') document.getElementById('txt-grad-ang-val').textContent = val + '°';
+      if (prop === 'gradEnabled' || prop === 'align') syncRightDockControls();
       renderCanvas(); renderLayersList();
+    }
+
+    function toggleSelectedTextBool(prop) {
+      const l = getSelectedLayer(); if (!l || l.type !== 'text') return;
+      l[prop] = !l[prop];
+      pushHistory(); syncRightDockControls(); renderCanvas();
+    }
+
+    function applyTextGradientPreset(c1, c2, ang = 45) {
+      const l = getSelectedLayer(); if (!l || l.type !== 'text') return;
+      l.gradEnabled = true; l.color = c1; l.color2 = c2; l.gradAngle = ang;
+      pushHistory(); syncRightDockControls(); renderCanvas();
     }
 
     // Color Pro & Tonal
@@ -2247,13 +2925,20 @@
         const fgUrl = URL.createObjectURL(fgBlob);
 
         if (mode === 'remove') {
+          if (p._aiBlobUrl) { try { URL.revokeObjectURL(p._aiBlobUrl); } catch {} }
+          p._aiBlobUrl = fgUrl;
           p.localUrl = fgUrl;
           imgCache.delete(p.id);
           box.textContent = 'Fondo eliminado en PNG transparente con éxito.';
           showToast('Fondo eliminado con IA local (PNG transparente)', 'ok');
         } else {
           // Portrait Bokeh: blurred original background + crisp AI foreground on top
-          const fgImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = fgUrl; });
+          let fgImg;
+          try {
+            fgImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = fgUrl; });
+          } finally {
+            URL.revokeObjectURL(fgUrl);
+          }
           const outC = document.createElement('canvas');
           outC.width = baseImg.naturalWidth; outC.height = baseImg.naturalHeight;
           const octx = outC.getContext('2d');
@@ -2262,7 +2947,9 @@
           octx.filter = 'none';
           octx.drawImage(fgImg, 0, 0, outC.width, outC.height);
           const bokehBlob = await new Promise(r => outC.toBlob(r, 'image/png'));
-          p.localUrl = URL.createObjectURL(bokehBlob);
+          if (p._aiBlobUrl) { try { URL.revokeObjectURL(p._aiBlobUrl); } catch {} }
+          p._aiBlobUrl = URL.createObjectURL(bokehBlob);
+          p.localUrl = p._aiBlobUrl;
           imgCache.delete(p.id);
           box.textContent = 'Modo Retrato Bokeh aplicado con éxito.';
           showToast('Modo Retrato IA aplicado', 'ok');
@@ -2336,6 +3023,7 @@
     }
 
     function syncRightDockControls() {
+      updateLayerQuickBar();
       const p = getActivePhoto();
       const curAspect = p?.edits?.aspect || 'original';
       document.querySelectorAll('.aspect-btn').forEach(b => {
@@ -2368,7 +3056,20 @@
         if (sRow) {
           const hasColor = l.type === 'shape' || l.type === 'fx';
           sRow.classList.toggle('hidden', !hasColor);
-          if (hasColor) document.getElementById('layer-shape-color').value = l.color || '#7c3aed';
+          if (hasColor) {
+            document.getElementById('layer-shape-color').value = (l.color && l.color.startsWith('#')) ? l.color : '#7c3aed';
+            const ge = !!l.gradEnabled && l.type === 'shape';
+            const geEl = document.getElementById('layer-grad-enabled');
+            if (geEl) { geEl.checked = ge; geEl.disabled = l.type !== 'shape'; }
+            document.getElementById('layer-grad-color2-wrap')?.classList.toggle('hidden', !ge);
+            document.getElementById('layer-grad-controls')?.classList.toggle('hidden', !ge);
+            const c2El = document.getElementById('layer-shape-color2');
+            if (c2El) c2El.value = (l.color2 && l.color2.startsWith('#')) ? l.color2 : '#ec4899';
+            const angEl = document.getElementById('layer-grad-angle');
+            if (angEl) angEl.value = l.gradAngle ?? 45;
+            const angVal = document.getElementById('layer-grad-angle-val');
+            if (angVal) angVal.textContent = (l.gradAngle ?? 45) + '°';
+          }
         }
         document.getElementById('layer-scale').value = l.type === 'text' ? Math.min(95, Math.round(l.fontSize / 1.6)) : l.scale;
         document.getElementById('layer-scale-val').textContent = l.type === 'text' ? (l.fontSize + 'px') : (l.scale + '%');
@@ -2378,14 +3079,47 @@
         document.getElementById('layer-opacity-val').textContent = (l.opacity ?? 100) + '%';
       } else lBox.classList.add('hidden');
 
+      populateFontSelect();
       const tBox = document.getElementById('text-editor-box'), tHint = document.getElementById('text-empty-hint');
       if (l && l.type === 'text') {
         tBox.classList.remove('hidden'); tHint.classList.add('hidden');
-        document.getElementById('txt-content').value = l.text; document.getElementById('txt-font').value = l.fontFamily;
-        document.getElementById('txt-align').value = l.align; document.getElementById('txt-size').value = l.fontSize;
-        document.getElementById('txt-size-val').textContent = l.fontSize + ' px'; document.getElementById('txt-color').value = l.color;
-        document.getElementById('txt-bg-color').value = l.bgColor; document.getElementById('txt-bg-on').checked = !!l.bgEnabled;
-        document.getElementById('txt-stroke').checked = !!l.stroke; document.getElementById('txt-shadow').checked = !!l.shadow;
+        document.getElementById('txt-content').value = l.text || '';
+        document.getElementById('txt-font').value = l.fontFamily || 'Montserrat';
+        populateFontSelect();
+        document.getElementById('txt-size').value = l.fontSize || 52;
+        document.getElementById('txt-size-val').textContent = (l.fontSize || 52) + ' px';
+        document.getElementById('txt-lh').value = l.lineHeight ?? 1.2;
+        document.getElementById('txt-lh-val').textContent = Number(l.lineHeight ?? 1.2).toFixed(2);
+        document.getElementById('txt-ls').value = l.letterSpacing ?? 0;
+        document.getElementById('txt-ls-val').textContent = (l.letterSpacing ?? 0) + ' px';
+        ['left','center','right','justify'].forEach(al => {
+          const btn = document.getElementById('txt-align-' + al);
+          if (btn) btn.className = 'txt-align-btn py-1.5 rounded-lg text-[10.5px] font-bold ' + ((l.align || 'center') === al ? 'bg-violet-600 text-white' : 'text-slate-300 hover:text-white');
+        });
+        const togBtn = (id, on) => {
+          const b = document.getElementById(id);
+          if (b) { b.classList.toggle('bg-violet-600', !!on); b.classList.toggle('text-white', !!on); b.classList.toggle('bg-[#1b2540]', !on); }
+        };
+        togBtn('txt-btn-bold', l.bold !== false);
+        togBtn('txt-btn-italic', !!l.italic);
+        togBtn('txt-btn-upper', !!l.uppercase);
+        togBtn('txt-btn-under', !!l.underline);
+        document.getElementById('txt-color').value = l.color || '#ffffff';
+        document.getElementById('txt-color2').value = l.color2 || '#ec4899';
+        const gOn = !!l.gradEnabled;
+        document.getElementById('txt-grad-on').checked = gOn;
+        document.getElementById('txt-grad-c2-wrap')?.classList.toggle('hidden', !gOn);
+        document.getElementById('txt-grad-controls')?.classList.toggle('hidden', !gOn);
+        document.getElementById('txt-grad-ang').value = l.gradAngle ?? 45;
+        document.getElementById('txt-grad-ang-val').textContent = (l.gradAngle ?? 45) + '°';
+        document.getElementById('txt-bg-color').value = l.bgColor || '#7c3aed';
+        document.getElementById('txt-bg-on').checked = !!l.bgEnabled;
+        document.getElementById('txt-stroke').checked = !!l.stroke;
+        document.getElementById('txt-stroke-color').value = l.strokeColor || '#000000';
+        document.getElementById('txt-stroke-w').value = l.strokeWidth ?? 5;
+        document.getElementById('txt-shadow').checked = !!l.shadow;
+        document.getElementById('txt-shadow-color').value = l.shadowColor || '#000000';
+        document.getElementById('txt-shadow-blur').value = l.shadowBlur ?? 12;
       } else { tBox.classList.add('hidden'); tHint.classList.remove('hidden'); }
       renderTemplatesList();
     }
@@ -2750,26 +3484,165 @@
             hitBoxes.push({ id: l.id, cx, cy, hw: tw / 2, hh: th / 2, rot: l.rotation || 0 });
           } else if (l.type === 'shape') {
             const tw = (l.scale / 100) * w;
-            const th = l.shape === 'circle' ? tw : tw * (l.heightRatio || 0.22);
-            ctx.fillStyle = l.color || '#7c3aed';
-            if (l.shape === 'circle') { ctx.beginPath(); ctx.arc(0, 0, tw/2, 0, Math.PI*2); ctx.fill(); }
-            else { roundRect(ctx, -tw/2, -th/2, tw, th, l.shape === 'pill' ? th/2 : Math.min(18, th*0.2)); ctx.fill(); }
+            const th = ['circle','star','diamond','hex'].includes(l.shape) ? tw : tw * (l.heightRatio || 0.22);
+            let paintStyle = l.color || '#7c3aed';
+            if (l.gradEnabled) {
+              const rad = ((l.gradAngle ?? 45) * Math.PI) / 180;
+              const rx = Math.cos(rad) * (tw / 2);
+              const ry = Math.sin(rad) * (th / 2);
+              const grd = ctx.createLinearGradient(-rx, -ry, rx, ry);
+              grd.addColorStop(0, l.color || '#7c3aed');
+              grd.addColorStop(1, l.color2 === 'transparent' ? 'rgba(0,0,0,0)' : (l.color2 || '#ec4899'));
+              paintStyle = grd;
+            }
+            ctx.fillStyle = paintStyle;
+            ctx.strokeStyle = paintStyle;
+            if (l.shape === 'circle') {
+              ctx.beginPath(); ctx.arc(0, 0, tw/2, 0, Math.PI*2); ctx.fill();
+            } else if (l.shape === 'wave') {
+              ctx.beginPath();
+              ctx.moveTo(-tw/2, th/2);
+              ctx.lineTo(-tw/2, -th*0.1);
+              ctx.bezierCurveTo(-tw*0.18, -th*0.75, tw*0.18, th*0.35, tw/2, -th*0.25);
+              ctx.lineTo(tw/2, th/2);
+              ctx.closePath(); ctx.fill();
+            } else if (l.shape === 'diag') {
+              ctx.beginPath();
+              ctx.moveTo(-tw/2, th/2);
+              ctx.lineTo(-tw/2, -th*0.05);
+              ctx.lineTo(tw/2, -th/2);
+              ctx.lineTo(tw/2, th/2);
+              ctx.closePath(); ctx.fill();
+            } else if (l.shape === 'ribbon') {
+              const notch = Math.min(tw * 0.08, th * 0.45);
+              ctx.beginPath();
+              ctx.moveTo(-tw/2, -th/2);
+              ctx.lineTo(tw/2, -th/2);
+              ctx.lineTo(tw/2 - notch, 0);
+              ctx.lineTo(tw/2, th/2);
+              ctx.lineTo(-tw/2, th/2);
+              ctx.lineTo(-tw/2 + notch, 0);
+              ctx.closePath(); ctx.fill();
+            } else if (l.shape === 'arch') {
+              const r = tw / 2;
+              ctx.beginPath();
+              ctx.arc(0, -th/2 + r, r, Math.PI, 0, false);
+              ctx.lineTo(tw/2, th/2);
+              ctx.lineTo(-tw/2, th/2);
+              ctx.closePath(); ctx.fill();
+            } else if (l.shape === 'star') {
+              const spikes = 10, outer = tw / 2, inner = tw * 0.36;
+              ctx.beginPath();
+              for (let s = 0; s < spikes * 2; s++) {
+                const radS = (s * Math.PI) / spikes - Math.PI / 2;
+                const rr = s % 2 === 0 ? outer : inner;
+                const sx = Math.cos(radS) * rr, sy = Math.sin(radS) * rr;
+                if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+              }
+              ctx.closePath(); ctx.fill();
+            } else if (l.shape === 'diamond') {
+              ctx.beginPath();
+              ctx.moveTo(0, -th/2); ctx.lineTo(tw/2, 0); ctx.lineTo(0, th/2); ctx.lineTo(-tw/2, 0);
+              ctx.closePath(); ctx.fill();
+            } else if (l.shape === 'hex') {
+              const r = tw / 2;
+              ctx.beginPath();
+              for (let s = 0; s < 6; s++) {
+                const a = (Math.PI / 3) * s - Math.PI / 6;
+                const hx = Math.cos(a) * r, hy = Math.sin(a) * r;
+                if (s === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+              }
+              ctx.closePath(); ctx.fill();
+            } else if (l.shape === 'blob') {
+              ctx.beginPath();
+              ctx.moveTo(-tw*0.42, -th*0.18);
+              ctx.bezierCurveTo(-tw*0.48, -th*0.52, tw*0.08, -th*0.56, tw*0.36, -th*0.26);
+              ctx.bezierCurveTo(tw*0.55, -th*0.02, tw*0.46, th*0.48, tw*0.06, th*0.48);
+              ctx.bezierCurveTo(-tw*0.34, th*0.52, -tw*0.52, th*0.22, -tw*0.42, -th*0.18);
+              ctx.closePath(); ctx.fill();
+            } else if (l.shape === 'frame') {
+              ctx.lineWidth = Math.max(6, Math.min(tw, th) * 0.032);
+              roundRect(ctx, -tw/2, -th/2, tw, th, Math.min(24, Math.min(tw, th) * 0.06));
+              ctx.stroke();
+            } else {
+              roundRect(ctx, -tw/2, -th/2, tw, th, l.shape === 'pill' ? th/2 : Math.min(18, th*0.2));
+              ctx.fill();
+            }
             hitBoxes.push({ id: l.id, cx, cy, hw: tw/2, hh: th/2, rot: l.rotation || 0 });
           } else if (l.type === 'text') {
+            ensureGoogleFontLoaded(l.fontFamily);
             const pxSize = Math.round((l.fontSize / 1000) * Math.min(w, h) * 1.15);
-            ctx.font = `800 ${pxSize}px "${l.fontFamily}", sans-serif`;
-            ctx.textAlign = l.align || 'center'; ctx.textBaseline = 'middle';
-            const lines = String(l.text || '').split('\n');
-            const lh = pxSize * 1.18;
-            const maxLineW = Math.max(...lines.map(ln => ctx.measureText(ln).width), 40);
+            const fWeight = l.bold === false ? '400' : '800';
+            const fStyle = l.italic ? 'italic ' : '';
+            ctx.font = `${fStyle}${fWeight} ${pxSize}px ${getFontCssStack(l.fontFamily)}`;
+            ctx.textBaseline = 'middle';
+            const rawStr = l.uppercase ? String(l.text || '').toUpperCase() : String(l.text || '');
+            const lines = rawStr.split(String.fromCharCode(10));
+            const lh = pxSize * (l.lineHeight ?? 1.2);
+            const lsPx = ((l.letterSpacing ?? 0) / 1000) * Math.min(w, h) * 1.15;
+            const measureTracked = (s) => {
+              if (!lsPx) return ctx.measureText(s).width;
+              let tw = 0;
+              for (let c = 0; c < s.length; c++) tw += ctx.measureText(s[c]).width + (c < s.length - 1 ? lsPx : 0);
+              return tw;
+            };
+            const maxLineW = Math.max(...lines.map(ln => measureTracked(ln)), 40);
             const totalH = lines.length * lh, padX = pxSize * 0.55, padY = pxSize * 0.28;
-            if (l.bgEnabled) { ctx.fillStyle = l.bgColor || '#7c3aed'; roundRect(ctx, -maxLineW/2 - padX, -totalH/2 - padY, maxLineW + padX*2, totalH + padY*2, pxSize*0.3); ctx.fill(); }
-            if (l.shadow) { ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = Math.max(6, pxSize*0.18); ctx.shadowOffsetY = Math.max(2, pxSize*0.06); }
-            const textX = l.align === 'left' ? -maxLineW/2 : l.align === 'right' ? maxLineW/2 : 0;
+            if (l.bgEnabled) {
+              ctx.fillStyle = l.bgColor || '#7c3aed';
+              roundRect(ctx, -maxLineW/2 - padX, -totalH/2 - padY, maxLineW + padX*2, totalH + padY*2, pxSize * 0.3);
+              ctx.fill();
+            }
+            if (l.shadow) {
+              ctx.shadowColor = l.shadowColor || 'rgba(0,0,0,0.75)';
+              ctx.shadowBlur = Math.max(2, ((l.shadowBlur ?? 12) / 1000) * Math.min(w, h) * 1.6);
+              ctx.shadowOffsetY = (l.shadowColor && l.shadowColor !== '#000000') ? 0 : Math.max(2, pxSize * 0.06);
+            }
+            let textFill = l.color || '#ffffff';
+            if (l.gradEnabled) {
+              const rad = ((l.gradAngle ?? 45) * Math.PI) / 180;
+              const rx = Math.cos(rad) * (maxLineW / 2);
+              const ry = Math.sin(rad) * (totalH / 2);
+              const grd = ctx.createLinearGradient(-rx, -ry, rx, ry);
+              grd.addColorStop(0, l.color || '#ffffff');
+              grd.addColorStop(1, l.color2 || '#ec4899');
+              textFill = grd;
+            }
+            const drawSpan = (str, startX, yPos) => {
+              ctx.textAlign = 'left';
+              if (!lsPx) {
+                if (l.stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, ((l.strokeWidth ?? 5) / 100) * pxSize * 0.32); ctx.strokeStyle = l.strokeColor || '#000000'; ctx.strokeText(str, startX, yPos); }
+                ctx.fillStyle = textFill; ctx.fillText(str, startX, yPos);
+              } else {
+                let curX = startX;
+                for (let c = 0; c < str.length; c++) {
+                  const ch = str[c];
+                  if (l.stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, ((l.strokeWidth ?? 5) / 100) * pxSize * 0.32); ctx.strokeStyle = l.strokeColor || '#000000'; ctx.strokeText(ch, curX, yPos); }
+                  ctx.fillStyle = textFill; ctx.fillText(ch, curX, yPos);
+                  curX += ctx.measureText(ch).width + lsPx;
+                }
+              }
+            };
             lines.forEach((ln, idx) => {
               const yOff = -totalH/2 + lh/2 + idx * lh;
-              if (l.stroke) { ctx.lineWidth = Math.max(3, pxSize*0.08); ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(ln, textX, yOff); }
-              ctx.fillStyle = l.color || '#ffffff'; ctx.fillText(ln, textX, yOff);
+              const lineW = measureTracked(ln);
+              const al = l.align || 'center';
+              if (al === 'justify' && ln.trim().includes(' ') && (lines.length === 1 || idx < lines.length - 1)) {
+                const words = ln.trim().split(/\s+/);
+                const wordsW = words.reduce((s, wd) => s + measureTracked(wd), 0);
+                const gap = words.length > 1 ? Math.max(pxSize * 0.25, (maxLineW - wordsW) / (words.length - 1)) : 0;
+                let curX = -maxLineW / 2;
+                words.forEach(wd => { drawSpan(wd, curX, yOff); curX += measureTracked(wd) + gap; });
+              } else {
+                const startX = al === 'left' ? -maxLineW / 2 : al === 'right' ? (maxLineW / 2 - lineW) : -lineW / 2;
+                drawSpan(ln, startX, yOff);
+              }
+              if (l.underline) {
+                const uStart = al === 'left' || al === 'justify' ? -maxLineW / 2 : al === 'right' ? (maxLineW / 2 - lineW) : -lineW / 2;
+                const uW = al === 'justify' ? maxLineW : lineW;
+                ctx.fillStyle = textFill;
+                ctx.fillRect(uStart, yOff + pxSize * 0.44, uW, Math.max(2, pxSize * 0.06));
+              }
             });
             hitBoxes.push({ id: l.id, cx, cy, hw: maxLineW/2 + padX, hh: totalH/2 + padY, rot: l.rotation || 0 });
           }
@@ -2792,26 +3665,41 @@
         ctx.restore();
       }
 
-      // Selection Box + Corner Resize & Top Rotate Handles (preview only)
+      // Selection Box + Touch-Friendly Resize, Rotate & Red Delete Handles (preview only)
       if (!opts.forExport && opts.splitComparePct == null && !opts.rawOriginal && state.selectedLayerId) {
         const hb = hitBoxes.find(b => b.id === state.selectedLayerId);
         if (hb) {
-          const hs = Math.max(7, w * 0.009);
+          const hs = Math.max(13, Math.round(w * 0.015));
+          const pad = 8;
+          const x1 = hb.cx - hb.hw - pad, y1 = hb.cy - hb.hh - pad;
+          const x2 = hb.cx + hb.hw + pad, y2 = hb.cy + hb.hh + pad;
           ctx.save();
-          ctx.strokeStyle = '#a855f7'; ctx.lineWidth = Math.max(2, w * 0.0022); ctx.setLineDash([7, 5]);
-          ctx.strokeRect(hb.cx - hb.hw - 6, hb.cy - hb.hh - 6, hb.hw * 2 + 12, hb.hh * 2 + 12);
+          ctx.strokeStyle = '#a855f7'; ctx.lineWidth = Math.max(2.2, w * 0.0024); ctx.setLineDash([7, 5]);
+          ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
           ctx.setLineDash([]);
-          // 4 corner resize handles
-          const corners = [
-            [hb.cx - hb.hw - 6, hb.cy - hb.hh - 6], [hb.cx + hb.hw + 6, hb.cy - hb.hh - 6],
-            [hb.cx - hb.hw - 6, hb.cy + hb.hh + 6], [hb.cx + hb.hw + 6, hb.cy + hb.hh + 6]
-          ];
-          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2;
-          corners.forEach(([px, py]) => { ctx.beginPath(); ctx.arc(px, py, hs, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
-          // Top rotate handle
-          const rotY = hb.cy - hb.hh - 6 - hs * 3.2;
-          ctx.beginPath(); ctx.moveTo(hb.cx, hb.cy - hb.hh - 6); ctx.lineTo(hb.cx, rotY); ctx.stroke();
-          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(hb.cx, rotY, hs, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // 3 Resize handles (TL, BL, BR) in crisp white/violet
+          const resizeCorners = [[x1, y1], [x1, y2], [x2, y2]];
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = Math.max(2.5, hs * 0.18);
+          resizeCorners.forEach(([px, py]) => {
+            ctx.beginPath(); ctx.arc(px, py, hs, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          // Diagonal resize icon on Bottom-Right corner
+          ctx.fillStyle = '#7c3aed'; ctx.font = `900 ${Math.round(hs * 1.15)}px sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('⤢', x2, y2 + 0.5);
+          // Top-Right RED DELETE (✕) handle
+          ctx.fillStyle = '#e11d48'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, hs * 0.16);
+          ctx.beginPath(); ctx.arc(x2, y1, hs * 1.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.font = `900 ${Math.round(hs * 1.15)}px sans-serif`;
+          ctx.fillText('✕', x2, y1 + 1);
+          // Top-Center AMBER ROTATE (↻) handle
+          const rotY = Math.max(hs + 4, y1 - hs * 2.5);
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(2, hs * 0.16);
+          ctx.beginPath(); ctx.moveTo(hb.cx, y1); ctx.lineTo(hb.cx, rotY); ctx.stroke();
+          ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#1e1b4b';
+          ctx.beginPath(); ctx.arc(hb.cx, rotY, hs * 1.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.font = `900 ${Math.round(hs * 1.15)}px sans-serif`;
+          ctx.fillText('↻', hb.cx, rotY + 1);
           ctx.restore();
         }
       }
@@ -2863,16 +3751,86 @@
     window.addEventListener('resize', () => { clearTimeout(_resizeTimer); _resizeTimer = setTimeout(() => { if (state.mode === 'editor') renderCanvas(); }, 120); });
 
     // =========================================================================
-    // 9. INTERACTIVE CANVAS POINTERS (MOVE, RESIZE HANDLES, ROTATE, EYEDROPPER, PRIVACY BRUSH)
+    // 9. INTERACTIVE CANVAS POINTERS (TOUCH PINCH/TWIST + BIG HANDLES + DELETE X + QUICK BAR)
     // =========================================================================
+    function toggleCanvasToolsDrawer(forceState = null) {
+      const dr = document.getElementById('canvas-tools-drawer');
+      if (!dr) return;
+      const show = forceState !== null ? forceState : dr.classList.contains('hidden');
+      dr.classList.toggle('hidden', !show);
+      const btn = document.getElementById('btn-toggle-canvas-tools');
+      if (btn) btn.classList.toggle('border-violet-500', show);
+    }
+
+    function updateLayerQuickBar() {
+      const bar = document.getElementById('layer-quick-bar');
+      if (!bar) return;
+      const l = getSelectedLayer();
+      if (!l || state.compareOriginal) { bar.classList.add('hidden'); return; }
+      bar.classList.remove('hidden');
+      document.getElementById('lqb-name').textContent = l.name || (l.type === 'text' ? 'Texto' : 'Capa');
+      document.getElementById('lqb-scale').textContent = l.type === 'text' ? `${Math.round(l.fontSize || 48)}px` : `${Math.round(l.scale || 25)}%`;
+      document.getElementById('lqb-rot').textContent = `${Math.round(l.rotation || 0)}°`;
+    }
+
+    function nudgeSelectedLayerScale(delta) {
+      const l = getSelectedLayer(); if (!l) return;
+      if (l.type === 'text') l.fontSize = Math.max(16, Math.min(180, Math.round((l.fontSize || 48) + delta)));
+      else l.scale = Math.max(4, Math.min(150, Math.round((l.scale || 25) + delta)));
+      pushHistory(); syncRightDockControls(); renderCanvas();
+    }
+
+    function nudgeSelectedLayerRotate(delta, reset = false) {
+      const l = getSelectedLayer(); if (!l) return;
+      let next = reset ? 0 : Math.round((l.rotation || 0) + delta);
+      if (next > 180) next -= 360;
+      if (next < -180) next += 360;
+      l.rotation = next;
+      pushHistory(); syncRightDockControls(); renderCanvas();
+    }
+
+    function moveSelectedLayerOrder(dir) {
+      const p = getActivePhoto(); if (!p || !state.selectedLayerId) return;
+      const idx = p.edits.layers.findIndex(l => l.id === state.selectedLayerId);
+      if (idx === -1) return;
+      const target = idx + dir;
+      if (target < 0 || target >= p.edits.layers.length) return;
+      const [item] = p.edits.layers.splice(idx, 1);
+      p.edits.layers.splice(target, 0, item);
+      pushHistory(); syncRightDockControls(); renderCanvas();
+    }
+
     let dragInfo = null;
+    const activePointers = new Map();
     const studioCanvas = document.getElementById('studio-canvas');
+
     studioCanvas.addEventListener('pointerdown', (e) => {
       const p = getActivePhoto(); if (!p || state.compareOriginal) return;
       const rect = studioCanvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const x = ((e.clientX - rect.left) / rect.width) * studioCanvas.width;
       const y = ((e.clientY - rect.top) / rect.height) * studioCanvas.height;
+
+      activePointers.set(e.pointerId, { x, y });
+
+      // 0) 2-Finger Touch Pinch-to-Resize & Twist-to-Rotate on selected layer!
+      if (activePointers.size === 2 && state.selectedLayerId) {
+        const layer = getSelectedLayer();
+        if (layer) {
+          const pts = [...activePointers.values()];
+          const dist = Math.max(12, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+          const angle = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x) * 180 / Math.PI;
+          dragInfo = {
+            mode: 'pinch',
+            startDist: dist,
+            startAngle: angle,
+            origScale: layer.type === 'text' ? (layer.fontSize || 48) : (layer.scale || 25),
+            origRot: layer.rotation || 0
+          };
+          studioCanvas.setPointerCapture?.(e.pointerId);
+          return;
+        }
+      }
 
       // 1) Eyedropper mode
       if (state.eyedropperActive) {
@@ -2884,7 +3842,7 @@
           document.getElementById('eyedropper-hex').textContent = hex;
           navigator.clipboard?.writeText(hex);
           const l = getSelectedLayer();
-          if (l && (l.type === 'text' || l.type === 'shape')) { l.color = hex; renderCanvas(); }
+          if (l && (l.type === 'text' || l.type === 'shape' || l.type === 'fx')) { l.color = hex; renderCanvas(); }
           showToast(`Color extraído: ${hex} (copiado)`, 'ok');
         } catch {
           showToast('Espera 1 segundo a que termine de cargar el Original 1:1 para usar Cuentagotas', 'info');
@@ -2897,27 +3855,39 @@
       if (state.privacyActive) {
         p.edits.privacyStrokes.push({ x: x / studioCanvas.width, y: y / studioCanvas.height, size: state.privacySize, mode: state.privacyMode });
         dragInfo = { mode: 'privacy' };
-        studioCanvas.setPointerCapture(e.pointerId);
+        studioCanvas.setPointerCapture?.(e.pointerId);
         renderCanvas();
         return;
       }
 
-      // 3) Check Resize / Rotate Handles of currently selected layer
+      // 3) Check Touch-Friendly Delete (✕), Rotate (↻), and Resize (⤢) Handles of currently selected layer
       if (state.selectedLayerId) {
         const hb = lastHitBoxes.find(b => b.id === state.selectedLayerId);
         const layer = getSelectedLayer();
         if (hb && layer) {
-          const hs = Math.max(14, studioCanvas.width * 0.018);
-          const rotY = hb.cy - hb.hh - 6 - Math.max(7, studioCanvas.width * 0.009) * 3.2;
-          if (Math.hypot(x - hb.cx, y - rotY) <= hs * 1.4) {
-            dragInfo = { mode: 'rotate', cx: hb.cx, cy: hb.cy };
-            studioCanvas.setPointerCapture(e.pointerId);
+          const hs = Math.max(13, Math.round(studioCanvas.width * 0.015));
+          const hitR = hs * 2.2;
+          const pad = 8;
+          const x1 = hb.cx - hb.hw - pad, y1 = hb.cy - hb.hh - pad;
+          const x2 = hb.cx + hb.hw + pad, y2 = hb.cy + hb.hh + pad;
+          // Red ✕ Delete handle (top-right)
+          if (Math.hypot(x - x2, y - y1) <= hitR) {
+            activePointers.delete(e.pointerId);
+            deleteSelectedLayer();
             return;
           }
-          const corners = [[hb.cx - hb.hw - 6, hb.cy - hb.hh - 6], [hb.cx + hb.hw + 6, hb.cy - hb.hh - 6], [hb.cx - hb.hw - 6, hb.cy + hb.hh + 6], [hb.cx + hb.hw + 6, hb.cy + hb.hh + 6]];
-          if (corners.some(([cx2, cy2]) => Math.hypot(x - cx2, y - cy2) <= hs * 1.4)) {
-            dragInfo = { mode: 'resize', cx: hb.cx, cy: hb.cy, startDist: Math.max(10, Math.hypot(x - hb.cx, y - hb.cy)), origScale: layer.type === 'text' ? layer.fontSize : layer.scale };
-            studioCanvas.setPointerCapture(e.pointerId);
+          // Amber ↻ Rotate handle (top-center)
+          const rotY = Math.max(hs + 4, y1 - hs * 2.5);
+          if (Math.hypot(x - hb.cx, y - rotY) <= hitR) {
+            dragInfo = { mode: 'rotate', cx: hb.cx, cy: hb.cy };
+            studioCanvas.setPointerCapture?.(e.pointerId);
+            return;
+          }
+          // 3 Resize handles (TL, BL, BR)
+          const resizeCorners = [[x1, y1], [x1, y2], [x2, y2]];
+          if (resizeCorners.some(([cx2, cy2]) => Math.hypot(x - cx2, y - cy2) <= hitR)) {
+            dragInfo = { mode: 'resize', cx: hb.cx, cy: hb.cy, startDist: Math.max(10, Math.hypot(x - hb.cx, y - hb.cy)), origScale: layer.type === 'text' ? (layer.fontSize || 48) : (layer.scale || 25) };
+            studioCanvas.setPointerCapture?.(e.pointerId);
             return;
           }
         }
@@ -2926,12 +3896,12 @@
       // 4) Select & Move Layer
       for (let i = lastHitBoxes.length - 1; i >= 0; i--) {
         const hb = lastHitBoxes[i];
-        if (Math.abs(x - hb.cx) <= hb.hw + 12 && Math.abs(y - hb.cy) <= hb.hh + 12) {
+        if (Math.abs(x - hb.cx) <= hb.hw + 16 && Math.abs(y - hb.cy) <= hb.hh + 16) {
           state.selectedLayerId = hb.id;
           const layer = getSelectedLayer();
           if (layer) {
             dragInfo = { mode: 'move', startX: x, startY: y, origX: layer.x, origY: layer.y };
-            studioCanvas.setPointerCapture(e.pointerId);
+            studioCanvas.setPointerCapture?.(e.pointerId);
             if (layer.type === 'text') setDockTab('text');
             syncRightDockControls(); renderCanvas();
           }
@@ -2942,11 +3912,12 @@
     });
 
     studioCanvas.addEventListener('pointermove', (e) => {
-      if (!dragInfo) return;
       const rect = studioCanvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const x = ((e.clientX - rect.left) / rect.width) * studioCanvas.width;
       const y = ((e.clientY - rect.top) / rect.height) * studioCanvas.height;
+      if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x, y });
+      if (!dragInfo) return;
 
       if (dragInfo.mode === 'privacy') {
         const p = getActivePhoto();
@@ -2955,19 +3926,35 @@
       }
       const layer = getSelectedLayer(); if (!layer) return;
 
+      if (dragInfo.mode === 'pinch' && activePointers.size >= 2) {
+        const pts = [...activePointers.values()];
+        const dist = Math.max(12, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+        const angle = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x) * 180 / Math.PI;
+        const ratio = Math.max(0.2, dist / dragInfo.startDist);
+        if (layer.type === 'text') layer.fontSize = Math.max(16, Math.min(180, Math.round(dragInfo.origScale * ratio)));
+        else layer.scale = Math.max(4, Math.min(150, Math.round(dragInfo.origScale * ratio)));
+        let nextRot = Math.round(dragInfo.origRot + (angle - dragInfo.startAngle));
+        if (nextRot > 180) nextRot -= 360;
+        if (nextRot < -180) nextRot += 360;
+        layer.rotation = Math.abs(nextRot) < 4 ? 0 : nextRot;
+        syncRightDockControls(); renderCanvas();
+        return;
+      }
+
       if (dragInfo.mode === 'rotate') {
-        const ang = Math.round((Math.atan2(y - dragInfo.cy, x - dragInfo.cx) * 180) / Math.PI + 90);
-        layer.rotation = Math.abs(ang) < 5 ? 0 : ang;
+        let ang = Math.round((Math.atan2(y - dragInfo.cy, x - dragInfo.cx) * 180) / Math.PI + 90);
+        if (ang > 180) ang -= 360;
+        if (ang < -180) ang += 360;
+        layer.rotation = Math.abs(ang) < 5 ? 0 : Math.abs(ang - 90) < 5 ? 90 : Math.abs(ang + 90) < 5 ? -90 : ang;
         syncRightDockControls(); renderCanvas();
       } else if (dragInfo.mode === 'resize') {
-        const ratio = Math.max(0.25, Math.hypot(x - dragInfo.cx, y - dragInfo.cy) / dragInfo.startDist);
-        if (layer.type === 'text') layer.fontSize = Math.max(18, Math.min(150, Math.round(dragInfo.origScale * ratio)));
-        else layer.scale = Math.max(4, Math.min(95, Math.round(dragInfo.origScale * ratio)));
+        const ratio = Math.max(0.2, Math.hypot(x - dragInfo.cx, y - dragInfo.cy) / dragInfo.startDist);
+        if (layer.type === 'text') layer.fontSize = Math.max(16, Math.min(180, Math.round(dragInfo.origScale * ratio)));
+        else layer.scale = Math.max(4, Math.min(150, Math.round(dragInfo.origScale * ratio)));
         syncRightDockControls(); renderCanvas();
       } else if (dragInfo.mode === 'move') {
         let nx = Math.max(0.03, Math.min(0.97, dragInfo.origX + (x - dragInfo.startX) / studioCanvas.width));
         let ny = Math.max(0.03, Math.min(0.97, dragInfo.origY + (y - dragInfo.startY) / studioCanvas.height));
-        // Smart Magnetic Snap Guides (Center + Safe Margins)
         state.activeGuides = { x: null, y: null };
         for (const gx of [0.08, 0.5, 0.92]) { if (Math.abs(nx - gx) < 0.015) { nx = gx; state.activeGuides.x = gx; } }
         for (const gy of [0.08, 0.5, 0.90]) { if (Math.abs(ny - gy) < 0.015) { ny = gy; state.activeGuides.y = gy; } }
@@ -2976,9 +3963,17 @@
       }
     });
 
-    studioCanvas.addEventListener('pointerup', () => {
-      if (dragInfo) { dragInfo = null; state.activeGuides = { x: null, y: null }; pushHistory(); renderCanvas(); }
-    });
+    function endCanvasPointer(e) {
+      if (e && e.pointerId !== undefined) activePointers.delete(e.pointerId);
+      if (activePointers.size < 2 && dragInfo && dragInfo.mode === 'pinch') {
+        dragInfo = null; pushHistory(); renderCanvas(); return;
+      }
+      if (dragInfo && activePointers.size === 0) {
+        dragInfo = null; state.activeGuides = { x: null, y: null }; pushHistory(); renderCanvas();
+      }
+    }
+    studioCanvas.addEventListener('pointerup', endCanvasPointer);
+    studioCanvas.addEventListener('pointercancel', endCanvasPointer);
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -3696,6 +4691,7 @@
         state.drafts = [{ id: uid('drf'), title: 'Campaña 8M — Lideresas de Barranca', status: 'idea', category: 'civicas', targetDate: '2026-03-08', notes: 'Usar formato 4:5, Revelado Vívido y Combo Pie Blanco Compacto.', image: '', updatedAt: new Date().toLocaleDateString('es-PE') }];
         safeSet(STORE_KEYS.DRAFTS, state.drafts);
       }
+      idbRefreshCachedKeys().then(() => renderLeftGallery());
       renderAll();
       syncDrive(false);
     });
