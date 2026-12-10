@@ -209,9 +209,14 @@
         <i data-lucide="settings-2" class="w-4 h-4"></i>
       </button>
 
-      <button onclick="downloadCurrentPhoto()" class="btn-pill px-3.5 py-2 text-xs bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white hover:brightness-110 shadow-md shadow-violet-900/40">
+      <button id="btn-save-project" onclick="saveProjectEdits(true)" title="Guardar proyecto de trabajo (no modifica tus fotos originales, Ctrl+S)" class="btn-pill px-3 py-2 text-xs bg-emerald-600/20 text-emerald-200 border border-emerald-500/40 hover:bg-emerald-600/35">
+        <i data-lucide="save" class="w-3.5 h-3.5"></i>
+        <span id="label-save-project" class="hidden sm:inline">Guardar proyecto</span>
+      </button>
+
+      <button onclick="downloadCurrentPhoto()" title="Exportar y descargar la foto actual como imagen HD en tu dispositivo" class="btn-pill px-3.5 py-2 text-xs bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white hover:brightness-110 shadow-md shadow-violet-900/40">
         <i data-lucide="download" class="w-4 h-4"></i>
-        <span class="hidden sm:inline">Descargar HD</span>
+        <span class="hidden sm:inline">Exportar HD</span>
       </button>
     </div>
   </header>
@@ -263,16 +268,21 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-1.5">
-            <button id="btn-toggle-select-all" onclick="toggleSelectAllBatch()" class="btn-pill px-2.5 py-1.5 text-[11px] bg-[#151d32] border border-slate-700/70 text-slate-200 hover:border-violet-500">Todas</button>
-            <button id="btn-apply-batch-left" onclick="applyDesignToBatch()" class="btn-pill flex-1 px-2 py-1.5 text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white">
-              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
-              <span id="label-batch-count">Aplicar lote (0)</span>
-            </button>
-            <button onclick="document.getElementById('quick-photo-input').click()" class="btn-pill px-2.5 py-1.5 text-[11px] bg-violet-600 hover:bg-violet-500 text-white">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-            </button>
-            <input id="quick-photo-input" type="file" accept="image/*" multiple class="hidden" onchange="handleQuickUpload(event)" />
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-1.5">
+              <button id="btn-toggle-select-all" onclick="toggleSelectAllBatch()" class="btn-pill px-2.5 py-1.5 text-[11px] bg-[#151d32] border border-slate-700/70 text-slate-200 hover:border-violet-500 shrink-0">Todas</button>
+              <button id="btn-apply-batch-left" onclick="applyDesignToBatch('selected')" title="Aplicar diseño actual solo a las fotos marcadas con ✓" class="btn-pill flex-1 px-2 py-1.5 text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white">
+                <i data-lucide="check-square" class="w-3.5 h-3.5 shrink-0"></i>
+                <span id="label-batch-count">A selec. (0)</span>
+              </button>
+              <button id="btn-apply-all-left" onclick="applyDesignToBatch('all')" title="Aplicar diseño actual a todas las fotos visibles" class="btn-pill px-2 py-1.5 text-[11px] bg-sky-600 hover:bg-sky-500 text-white shrink-0">
+                <span>A todas</span>
+              </button>
+              <button onclick="document.getElementById('quick-photo-input').click()" title="Subir fotos desde tu equipo" class="btn-pill px-2 py-1.5 text-[11px] bg-violet-600 hover:bg-violet-500 text-white shrink-0">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              </button>
+              <input id="quick-photo-input" type="file" accept="image/*" multiple class="hidden" onchange="handleQuickUpload(event)" />
+            </div>
           </div>
 
           <div class="grid grid-cols-4 gap-1 bg-[#0a0f1c] p-1 rounded-xl border border-slate-800/80">
@@ -455,6 +465,7 @@
             </div>
             <button onclick="moveSelectedLayerOrder(-1)" title="Enviar detrás de otra capa" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-[11px] font-bold text-sky-300">↓ Atrás</button>
             <button onclick="moveSelectedLayerOrder(1)" title="Traer delante de otra capa" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-[11px] font-bold text-sky-300">↑ Adelante</button>
+            <button id="lqb-crop-btn" onclick="toggleLayerCropMode()" title="Recortar este PNG solo en este diseño (sin alterar el original)" class="hidden px-2 py-1 rounded-lg bg-emerald-600/25 border border-emerald-500/50 hover:bg-emerald-600/40 text-[11px] font-bold text-emerald-200">✂️ Recortar</button>
             <button onclick="duplicateSelectedLayer()" title="Duplicar capa" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-[11px] font-bold text-violet-300">⧉</button>
             <button onclick="deleteSelectedLayer()" title="Eliminar esta capa" class="btn-pill px-2.5 py-1 text-[11px] bg-rose-600 hover:bg-rose-500 text-white font-bold">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Eliminar</span>
@@ -463,6 +474,11 @@
           <div id="lqb-locked-banner" class="hidden flex items-center gap-2">
             <span class="text-[11px] font-semibold text-amber-300">🔒 Capa protegida contra toques accidentales</span>
             <button onclick="toggleSelectedLayerLock()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold">Desbloquear</button>
+          </div>
+          <div id="lqb-crop-banner" class="hidden flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-semibold text-emerald-300">✂️ Arrastra las barras blancas en los bordes para recortar (no altera el PNG original)</span>
+            <button onclick="resetSelectedLayerCrop()" class="px-2 py-1 rounded-lg bg-[#18223a] border border-slate-700 text-slate-200 text-[11px] font-bold hover:border-slate-500">Restablecer</button>
+            <button onclick="toggleLayerCropMode(false)" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold">✓ Listo</button>
           </div>
         </div>
 
@@ -910,6 +926,44 @@
               </div>
               <div id="ai-status-box" class="hidden p-2.5 rounded-xl bg-[#0a0f1c] border border-slate-700 text-[11px] text-violet-200"></div>
             </div>
+
+            <!-- Interactive Touch Cutout Refine Brush (Conservar / Borrar + Zoom) -->
+            <div class="p-4 rounded-2xl bg-[#141c31] border border-emerald-500/35 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Pincel de Recorte (Manual)</span>
+                <button id="btn-cutout-done" type="button" onclick="setCutoutBrushMode(null)" class="hidden px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[10.5px] font-extrabold">✓ Listo</button>
+              </div>
+              <p class="text-[11px] text-slate-400">Mejora el recorte IA (o recorta a mano) marcando con tu dedo qué deseas <strong class="text-rose-300">borrar</strong> o <strong class="text-emerald-300">conservar</strong>.</p>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button id="btn-cutout-erase" type="button" onclick="setCutoutBrushMode('erase')" class="py-2 rounded-xl text-[11px] font-bold bg-[#0a0f1c] border border-slate-700 text-rose-200 hover:border-rose-400">🧹 Borrar</button>
+                <button id="btn-cutout-restore" type="button" onclick="setCutoutBrushMode('restore')" class="py-2 rounded-xl text-[11px] font-bold bg-[#0a0f1c] border border-slate-700 text-emerald-200 hover:border-emerald-400">🖌️ Conservar</button>
+                <button id="btn-cutout-pan" type="button" onclick="setCutoutBrushMode('pan')" class="py-2 rounded-xl text-[11px] font-bold bg-[#0a0f1c] border border-slate-700 text-sky-200 hover:border-sky-400">🖐️ Mover</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 items-center">
+                <div>
+                  <div class="flex justify-between text-[10px] mb-1"><span>Tamaño pincel</span><span id="val-cutout-size">4%</span></div>
+                  <input id="cutout-size" type="range" min="1" max="15" value="4" oninput="state.cutoutBrushSize=Number(this.value);document.getElementById('val-cutout-size').textContent=this.value+'%'" />
+                </div>
+                <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer pt-2">
+                  <input id="cutout-soft" type="checkbox" checked onchange="state.cutoutBrushSoft=this.checked" class="accent-emerald-500 rounded" />
+                  <span>Borde suave</span>
+                </label>
+              </div>
+              <div class="space-y-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Zoom rápido para precisión</div>
+                <div class="grid grid-cols-5 gap-1">
+                  <button type="button" onclick="setViewerZoom(100)" class="py-1 rounded-lg text-[10.5px] font-bold bg-[#0a0f1c] border border-slate-700 text-slate-200 hover:border-violet-400">100%</button>
+                  <button type="button" onclick="setViewerZoom(150)" class="py-1 rounded-lg text-[10.5px] font-bold bg-[#0a0f1c] border border-slate-700 text-slate-200 hover:border-violet-400">150%</button>
+                  <button type="button" onclick="setViewerZoom(200)" class="py-1 rounded-lg text-[10.5px] font-bold bg-[#0a0f1c] border border-slate-700 text-slate-200 hover:border-violet-400">200%</button>
+                  <button type="button" onclick="setViewerZoom(300)" class="py-1 rounded-lg text-[10.5px] font-bold bg-[#0a0f1c] border border-slate-700 text-slate-200 hover:border-violet-400">300%</button>
+                  <button type="button" onclick="setViewerZoom(state.viewerZoom + 50)" class="py-1 rounded-lg text-[10.5px] font-bold bg-violet-600/30 border border-violet-500/50 text-violet-100">+</button>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="undoCutoutStroke()" class="btn-pill flex-1 py-1.5 text-[11px] bg-[#1b2540] border border-slate-700 text-slate-200">Deshacer trazo</button>
+                <button type="button" onclick="resetPhotoCutoutOnly()" class="btn-pill flex-1 py-1.5 text-[11px] bg-rose-500/20 border border-rose-500/40 text-rose-200">Restaurar original</button>
+              </div>
+            </div>
           </div>
 
           <!-- TAB 5: CAPAS, BLEND MODES & PLANTILLAS -->
@@ -1010,25 +1064,48 @@
             </details>
           </div>
 
-          <!-- TAB 6: EXPORTAR 1:1, MULTI-FORMATO & DRIVE -->
+          <!-- TAB 6: PROYECTO, EXPORTAR 1:1, MULTI-FORMATO & DRIVE -->
           <div id="dock-export" class="dock-pane hidden space-y-3">
+            <details open class="group rounded-2xl bg-emerald-950/20 border border-emerald-500/30 overflow-hidden">
+              <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-bold text-emerald-200 list-none">
+                <span class="flex items-center gap-2"><i data-lucide="save" class="w-4 h-4 text-emerald-400"></i><span>Proyecto en Curso (No destructivo)</span></span>
+                <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+              </summary>
+              <div class="p-3 pt-2 space-y-2 border-t border-emerald-500/20">
+                <p id="project-save-status" class="text-[10.5px] text-slate-300 leading-snug">Guarda tus ediciones en lote sin alterar las fotos originales para continuar luego al volver.</p>
+                <button onclick="saveProjectEdits(true)" class="btn-pill w-full py-2 text-xs bg-emerald-600 hover:bg-emerald-500 text-white">
+                  <i data-lucide="save" class="w-3.5 h-3.5"></i><span>Guardar proyecto ahora</span>
+                </button>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button onclick="exportProjectBackupJSON()" title="Descargar archivo .json del proyecto para abrirlo en otro equipo" class="btn-pill py-1.5 text-[10px] bg-[#151d32] border border-slate-700 hover:border-emerald-400 text-slate-200">Respaldar</button>
+                  <button onclick="document.getElementById('project-json-input').click()" title="Cargar archivo .json de un proyecto guardado" class="btn-pill py-1.5 text-[10px] bg-[#151d32] border border-slate-700 hover:border-sky-400 text-slate-200">Cargar .json</button>
+                  <button onclick="clearSavedProjectEdits()" title="Borrar el borrador guardado del proyecto (las fotos originales no se tocan)" class="btn-pill py-1.5 text-[10px] bg-[#151d32] border border-slate-700 hover:border-rose-400 text-rose-300">Limpiar</button>
+                  <input id="project-json-input" type="file" accept=".json,application/json" class="hidden" onchange="importProjectBackupJSON(event)" />
+                </div>
+              </div>
+            </details>
+
             <div class="space-y-2">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 px-1">Exportar Imagen al Dispositivo</div>
               <button onclick="downloadCurrentPhoto()" class="btn-pill w-full py-2.5 text-xs bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-lg hover:brightness-110">
-                <i data-lucide="download" class="w-4 h-4"></i><span>Descargar foto actual (1:1 HD)</span>
+                <i data-lucide="download" class="w-4 h-4"></i><span>Exportar foto actual (1:1 HD)</span>
               </button>
               <button id="btn-export-multiformat" onclick="exportMultiFormatPack()" class="btn-pill w-full py-2.5 text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">
                 <i data-lucide="smartphone" class="w-4 h-4"></i><span>Pack Multi-Formato ZIP (4:5 + 9:16 + 16:9)</span>
               </button>
               <div class="grid grid-cols-2 gap-2">
-                <button onclick="applyDesignToBatch()" class="btn-pill py-2 text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white">
-                  <i data-lucide="copy-check" class="w-3.5 h-3.5"></i><span>Aplicar al lote</span>
+                <button onclick="applyDesignToBatch('selected')" title="Aplica el diseño actual solo a las fotos marcadas con ✓" class="btn-pill py-2 text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white">
+                  <i data-lucide="copy-check" class="w-3.5 h-3.5"></i><span id="label-export-apply-sel">A selec. (0)</span>
                 </button>
-                <button onclick="resetBatchToOriginal()" title="Limpia ediciones del lote para crear otra versión con otro logo sin tocar las originales" class="btn-pill py-2 text-[11px] bg-[#1b2540] border border-slate-700 hover:border-rose-400 text-slate-200">
-                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-rose-400"></i><span>Limpiar lote</span>
+                <button onclick="applyDesignToBatch('all')" title="Aplica el diseño actual a todas las fotos visibles" class="btn-pill py-2 text-[11px] bg-sky-600 hover:bg-sky-500 text-white">
+                  <i data-lucide="layers" class="w-3.5 h-3.5"></i><span>Aplicar a todas</span>
                 </button>
               </div>
+              <button onclick="resetBatchToOriginal()" title="Limpia ediciones de las fotos marcadas para crear otra versión sin tocar las originales" class="btn-pill w-full py-1.5 text-[11px] bg-[#1b2540] border border-slate-700 hover:border-rose-400 text-slate-200">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-rose-400"></i><span>Limpiar ediciones de seleccionadas</span>
+              </button>
               <button id="btn-export-zip" onclick="exportBatchZIP()" class="btn-pill w-full py-2.5 text-xs bg-[#1b2540] border border-slate-700 hover:border-violet-500 text-white">
-                <i data-lucide="file-archive" class="w-4 h-4 text-violet-400"></i><span>Descargar lote marcado en ZIP</span>
+                <i data-lucide="file-archive" class="w-4 h-4 text-violet-400"></i><span id="label-export-zip">Descargar seleccionadas en ZIP (0)</span>
               </button>
             </div>
 
@@ -1472,7 +1549,9 @@
       privacyActive: false,
       privacyMode: 'pixelate',
       privacySize: 6,
-      activeGuides: { x: null, y: null },
+      cutoutBrushMode: null, cutoutBrushSize: 4, cutoutBrushSoft: true,
+      activeGuides: { lines: [], gaps: [], angleBadge: null },
+      cropLayerId: null,
       collageLayout: '2x2',
       collagePhotos: [],
       vaultFilter: 'all',
@@ -1611,7 +1690,7 @@
       if (e.layers.length > 0 || e.privacyStrokes.length > 0 || e.aspect !== 'original') return true;
       if (e.filters.brightness !== 100 || e.filters.contrast !== 100 || e.filters.saturate !== 100 || e.filters.warmth !== 0 || e.filters.blur !== 0) return true;
       if (Object.values(e.tonal).some(v => v !== 0)) return true;
-      if (e.transform.rotate !== 0 || e.transform.flipH || e.transform.flipV || e.transform.zoom !== 100) return true;
+      if (e.transform.rotate !== 0 || e.transform.flipH || e.transform.flipV || e.transform.zoom !== 100 || e.transform.panX !== 0 || e.transform.panY !== 0) return true;
       if (e.finish.vignette > 0 || e.finish.bottomScrim > 0 || e.finish.borderWidth > 0) return true;
       return false;
     }
@@ -1657,9 +1736,11 @@
       btnLabel.textContent = 'Sincronizando...';
       icon.classList.add('animate-spin');
       try {
-        const res = await fetch(`${state.driveEndpoint}?action=list&_t=${Date.now()}`);
+        const res = await fetch(`${state.driveEndpoint}?action=list&_t=${Date.now()}`, { redirect: 'follow' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = null;
+        try { data = JSON.parse(rawText); } catch { throw new Error('Respuesta no válida de Apps Script'); }
         if (!data || data.ok === false) throw new Error(data?.error || 'Respuesta inválida');
 
         const localAlbums = state.albums.filter(a => a.source === 'local');
@@ -1673,17 +1754,26 @@
           const photos = (a.photos || a.files || []).map(f => {
             const pid = f.id || uid('drv');
             const prev = prevMap.get(pid);
-            return {
+            const phObj = {
               id: pid, name: f.name || 'foto.jpg', category: prev ? prev.category : (cat === 'videos' || cat === 'materiales' ? 'fotos' : cat),
               source: 'drive', driveId: f.id, size: f.size || 0,
               thumbUrl: f.thumb || `https://drive.google.com/thumbnail?id=${f.id}&sz=w500`,
               hdUrl: f.url || `https://drive.google.com/thumbnail?id=${f.id}&sz=w3000`,
               viewUrl: f.viewUrl || `https://drive.google.com/file/d/${f.id}/view`,
               downloadUrl: f.downloadUrl || `https://drive.google.com/uc?export=download&id=${f.id}`,
-              checked: prev ? prev.checked : true, tag: prev ? prev.tag : '',
+              checked: prev ? prev.checked : false, tag: prev ? prev.tag : '',
               orientation: prev ? prev.orientation : '', aspectRatio: prev ? prev.aspectRatio : 0,
+              localUrl: (prev && prev._aiCutoutApplied) ? prev.localUrl : undefined,
+              _origLocalUrl: (prev && prev._aiCutoutApplied) ? prev._origLocalUrl : undefined,
+              _aiBlobUrl: (prev && prev._aiCutoutApplied) ? prev._aiBlobUrl : undefined,
+              _aiCutoutApplied: !!(prev && prev._aiCutoutApplied),
+              _cutoutOrigCanvas: (prev && prev._aiCutoutApplied) ? prev._cutoutOrigCanvas : null,
+              _cutoutResultCanvas: (prev && prev._aiCutoutApplied) ? prev._cutoutResultCanvas : null,
+              _cutoutUndoStack: (prev && prev._aiCutoutApplied) ? prev._cutoutUndoStack : [],
               edits: prev ? prev.edits : defaultEdits()
             };
+            if (!prev) applySavedProjectToPhoto(phObj);
+            return phObj;
           });
           const assets = (a.assets || []).map(f => {
             const aid = f.id || uid('ast');
@@ -1710,7 +1800,9 @@
         await idbRefreshCachedKeys();
         const total = driveAlbums.reduce((s, a) => s + a.photos.length, 0);
         btnLabel.textContent = `Drive ✓ (${driveAlbums.length} · ${total})`;
-        if (manual) showToast(`Drive sincronizado: ${total} imágenes`, 'ok');
+        const restoredCnt = driveAlbums.reduce((s, a) => s + a.photos.filter(p => isPhotoEdited(p)).length, 0);
+        if (manual) showToast(`Drive sincronizado: ${total} imágenes${restoredCnt ? ` · ${restoredCnt} en proyecto` : ''}`, 'ok');
+        else if (restoredCnt > 0) showToast(`Proyecto restaurado: ${restoredCnt} foto(s) listas para continuar`, 'ok');
         renderAll();
         syncDriveCustomLogos(false);
       } catch (err) {
@@ -1737,8 +1829,13 @@
     const MEDIA_DB_NAME = 'LideresasMediaCacheDB';
     const MEDIA_DB_STORE = 'drive_photos';
     const CUSTOM_LOGO_STORE = 'custom_logos';
+    const PROJECT_EDITS_STORE = 'project_edits';
+    const PROJECT_EDITS_LS_KEY = 'lideresas_project_edits_v1';
     const MEDIA_DB_MAX_ITEMS = 120;
     const cachedDriveIds = new Set();
+    const savedProjectEditsMap = new Map();
+    let _projectAutoSaveTimer = null;
+    let _projectDirty = false;
     let _mediaDbPromise = null;
 
     function openMediaCacheDB() {
@@ -1746,7 +1843,7 @@
       if (typeof indexedDB === 'undefined') return Promise.resolve(null);
       _mediaDbPromise = new Promise(resolve => {
         try {
-          const req = indexedDB.open(MEDIA_DB_NAME, 2);
+          const req = indexedDB.open(MEDIA_DB_NAME, 3);
           req.onupgradeneeded = () => {
             const db = req.result;
             if (!db.objectStoreNames.contains(MEDIA_DB_STORE)) {
@@ -1755,6 +1852,9 @@
             }
             if (!db.objectStoreNames.contains(CUSTOM_LOGO_STORE)) {
               db.createObjectStore(CUSTOM_LOGO_STORE, { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains(PROJECT_EDITS_STORE)) {
+              db.createObjectStore(PROJECT_EDITS_STORE, { keyPath: 'key' });
             }
           };
           req.onsuccess = () => resolve(req.result);
@@ -1815,6 +1915,222 @@
         state.customLogos = loaded;
         renderLogosGrid();
       }
+    }
+
+    // =========================================================================
+    // NON-DESTRUCTIVE BATCH PROJECT SAVE / AUTO-SAVE / RESTORE
+    // =========================================================================
+    function getPhotoProjectKey(p) {
+      if (!p) return '';
+      if (p.driveId) return 'drv:' + String(p.driveId);
+      if (p.name) return 'name:' + String(p.name).toLowerCase();
+      return 'id:' + String(p.id);
+    }
+
+    function serializeEditsForProject(edits) {
+      const cloned = JSON.parse(JSON.stringify(edits || defaultEdits()));
+      cloned.layers = (cloned.layers || []).map(l => {
+        if (l.type === 'logo' && l.src) {
+          const official = OFFICIAL_LOGOS.find(o => o.src === l.src);
+          if (official) {
+            const copy = Object.assign({}, l, { officialLogoId: official.id });
+            delete copy.src;
+            return copy;
+          }
+          const custom = state.customLogos.find(c => c.src === l.src);
+          if (custom) {
+            const copy = Object.assign({}, l, { customLogoId: custom.id });
+            delete copy.src;
+            return copy;
+          }
+        }
+        return l;
+      });
+      return cloned;
+    }
+
+    function hydrateEditsFromProject(rawEdits) {
+      const restored = JSON.parse(JSON.stringify(rawEdits || defaultEdits()));
+      restored.layers = (restored.layers || []).map(l => {
+        if (l.type === 'logo' && !l.src) {
+          if (l.officialLogoId) {
+            const official = OFFICIAL_LOGOS.find(o => o.id === l.officialLogoId);
+            if (official) l.src = official.src;
+          } else if (l.customLogoId) {
+            const custom = state.customLogos.find(c => c.id === l.customLogoId);
+            if (custom) l.src = custom.src;
+          }
+        }
+        return l;
+      });
+      return restored;
+    }
+
+    function updateProjectSaveUI(savedCount = null, justSaved = false) {
+      const lbl = document.getElementById('label-save-project');
+      const btn = document.getElementById('btn-save-project');
+      const st = document.getElementById('project-save-status');
+      const cnt = savedCount !== null ? savedCount : savedProjectEditsMap.size;
+      if (lbl) {
+        if (_projectDirty) lbl.textContent = cnt > 0 ? `Guardar (${cnt}) ●` : 'Guardar proyecto ●';
+        else if (cnt > 0) lbl.textContent = `Proyecto ✓ (${cnt})`;
+        else lbl.textContent = 'Guardar proyecto';
+      }
+      if (btn) {
+        btn.classList.toggle('border-amber-400/60', _projectDirty);
+        btn.classList.toggle('text-amber-200', _projectDirty);
+        btn.classList.toggle('border-emerald-500/40', !_projectDirty);
+        btn.classList.toggle('text-emerald-200', !_projectDirty);
+      }
+      if (st) {
+        const now = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+        if (justSaved) st.textContent = `Proyecto guardado a las ${now} (${cnt} foto(s) editadas). Tus originales siguen intactos.`;
+        else if (cnt > 0) st.textContent = `${cnt} foto(s) con borrador guardado en este dispositivo (tus originales siguen intactos).`;
+        else st.textContent = 'Guarda tus ediciones en lote sin alterar las fotos originales para continuar luego al volver.';
+      }
+    }
+
+    function applySavedProjectToPhoto(p) {
+      if (!p) return false;
+      const key = getPhotoProjectKey(p);
+      const entry = savedProjectEditsMap.get(key) || (p.name ? savedProjectEditsMap.get('name:' + String(p.name).toLowerCase()) : null);
+      if (!entry || !entry.edits) return false;
+      p.edits = hydrateEditsFromProject(entry.edits);
+      ensureEditsSchema(p);
+      return true;
+    }
+
+    async function idbLoadProjectEdits() {
+      let entries = [];
+      const db = await openMediaCacheDB();
+      if (db) {
+        entries = await new Promise(resolve => {
+          try {
+            const tx = db.transaction(PROJECT_EDITS_STORE, 'readonly');
+            const req = tx.objectStore(PROJECT_EDITS_STORE).getAll();
+            req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+            req.onerror = () => resolve([]);
+          } catch { resolve([]); }
+        });
+      }
+      if (!entries.length) {
+        const ls = safeGet(PROJECT_EDITS_LS_KEY, []);
+        if (Array.isArray(ls)) entries = ls;
+      }
+      savedProjectEditsMap.clear();
+      entries.forEach(item => {
+        if (item && item.key && item.edits) savedProjectEditsMap.set(item.key, item);
+      });
+      _projectDirty = false;
+      updateProjectSaveUI(savedProjectEditsMap.size, false);
+      return savedProjectEditsMap.size;
+    }
+
+    async function saveProjectEdits(manual = false) {
+      if (_projectAutoSaveTimer) { clearTimeout(_projectAutoSaveTimer); _projectAutoSaveTimer = null; }
+      let activeEditedCount = 0;
+      const toPut = [];
+      const toDelete = [];
+
+      state.albums.forEach(alb => {
+        (alb.photos || []).forEach(p => {
+          const key = getPhotoProjectKey(p);
+          if (!key) return;
+          if (isPhotoEdited(p)) {
+            const rec = { key, name: p.name || '', driveId: p.driveId || '', edits: serializeEditsForProject(p.edits), ts: Date.now() };
+            savedProjectEditsMap.set(key, rec);
+            toPut.push(rec);
+            activeEditedCount++;
+          } else if (savedProjectEditsMap.has(key)) {
+            savedProjectEditsMap.delete(key);
+            toDelete.push(key);
+          }
+        });
+      });
+
+      const allEntries = Array.from(savedProjectEditsMap.values());
+      try { safeSet(PROJECT_EDITS_LS_KEY, allEntries); } catch {}
+      const db = await openMediaCacheDB();
+      if (db) {
+        try {
+          await new Promise(resolve => {
+            const tx = db.transaction(PROJECT_EDITS_STORE, 'readwrite');
+            const st = tx.objectStore(PROJECT_EDITS_STORE);
+            toPut.forEach(r => st.put(r));
+            toDelete.forEach(k => st.delete(k));
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch {}
+      }
+
+      _projectDirty = false;
+      updateProjectSaveUI(savedProjectEditsMap.size, true);
+      if (manual) {
+        if (savedProjectEditsMap.size > 0) showToast(`Proyecto guardado (${savedProjectEditsMap.size} foto(s) editadas • originales intactos)`, 'ok');
+        else showToast('Proyecto al día (no hay ediciones pendientes por guardar)', 'info');
+      }
+      return savedProjectEditsMap.size;
+    }
+
+    function scheduleProjectAutoSave() {
+      _projectDirty = true;
+      updateProjectSaveUI(savedProjectEditsMap.size, false);
+      if (_projectAutoSaveTimer) clearTimeout(_projectAutoSaveTimer);
+      _projectAutoSaveTimer = setTimeout(() => { saveProjectEdits(false); }, 900);
+    }
+
+    function exportProjectBackupJSON() {
+      saveProjectEdits(false);
+      const payload = {
+        app: 'LideresasStudioPro',
+        version: 1,
+        savedAt: new Date().toISOString(),
+        entries: Array.from(savedProjectEditsMap.values())
+      };
+      if (!payload.entries.length) return showToast('No hay ediciones guardadas para respaldar', 'info');
+      triggerDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), `Proyecto_Lideresas_${new Date().toISOString().slice(0, 10)}.json`);
+      showToast(`Respaldo de proyecto exportado (${payload.entries.length} foto(s))`, 'ok');
+    }
+
+    function importProjectBackupJSON(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          const entries = Array.isArray(parsed?.entries) ? parsed.entries : (Array.isArray(parsed) ? parsed : []);
+          if (!entries.length) throw new Error('Archivo sin ediciones');
+          entries.forEach(item => { if (item && item.key && item.edits) savedProjectEditsMap.set(item.key, item); });
+          let applied = 0;
+          state.albums.forEach(alb => (alb.photos || []).forEach(p => { if (applySavedProjectToPhoto(p)) applied++; }));
+          await saveProjectEdits(false);
+          renderAll();
+          showToast(`Proyecto cargado: ${applied} foto(s) restauradas`, 'ok');
+        } catch (err) {
+          showToast('Archivo de proyecto inválido: ' + err.message, 'err');
+        }
+      };
+      r.readAsText(f); e.target.value = '';
+    }
+
+    async function clearSavedProjectEdits() {
+      savedProjectEditsMap.clear();
+      try { localStorage.removeItem(PROJECT_EDITS_LS_KEY); } catch {}
+      const db = await openMediaCacheDB();
+      if (db) {
+        try {
+          await new Promise(resolve => {
+            const tx = db.transaction(PROJECT_EDITS_STORE, 'readwrite');
+            tx.objectStore(PROJECT_EDITS_STORE).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch {}
+      }
+      _projectDirty = false;
+      updateProjectSaveUI(0, false);
+      showToast('Borrador de proyecto limpiado (tus fotos originales siguen intactas)', 'ok');
     }
 
     async function idbRefreshCachedKeys() {
@@ -1953,16 +2269,21 @@
       else if (nextEl) card.appendChild(nextEl);
     }
 
-    // Fetches 100% Original 1:1 bytes from Local -> IndexedDB Cache -> Drive Apps Script (deduplicated)
-    function fetchDriveOriginal1to1(photo) {
+    // Fetches 100% Original 1:1 CORS-clean bytes from Local -> IndexedDB Cache -> Drive Apps Script (deduplicated)
+    function fetchDriveOriginal1to1(photo, requireCorsClean = false) {
       if (!photo) return Promise.resolve(null);
-      if (imgCache.has(photo.id)) return Promise.resolve(imgCache.get(photo.id));
-      if (pendingOriginalFetches.has(photo.id)) return pendingOriginalFetches.get(photo.id);
+      if (imgCache.has(photo.id)) {
+        const cached = imgCache.get(photo.id);
+        if (cached && !cached._tainted) return Promise.resolve(cached);
+        imgCache.delete(photo.id);
+      }
+      if (pendingOriginalFetches.has(photo.id) && !requireCorsClean) return pendingOriginalFetches.get(photo.id);
 
       const job = (async () => {
         if (photo.localUrl) {
           try {
             const im = await _loadImgTag(photo.localUrl, false);
+            im._tainted = false;
             photo._qualityLabel = 'Original 1:1 (Local)';
             lruSet(imgCache, photo.id, im, MAX_IMG_CACHE);
             updateGalleryCardCacheBadge(photo.id, 'local', true);
@@ -1977,6 +2298,7 @@
               const objUrl = URL.createObjectURL(cachedBlob);
               try {
                 const im = await _loadImgTag(objUrl, false);
+                im._tainted = false;
                 photo._qualityLabel = 'Original 1:1 (Caché local ✓)';
                 lruSet(imgCache, photo.id, im, MAX_IMG_CACHE);
                 cachedDriveIds.add(String(photo.driveId));
@@ -1989,32 +2311,57 @@
             }
           } catch {}
 
-          // 2) Not in local cache -> download from Drive Apps Script & persist in IndexedDB
-          updateGalleryCardCacheBadge(photo.id, 'downloading', false);
-          try {
-            const r = await fetch(`${state.driveEndpoint}?action=file&id=${encodeURIComponent(photo.driveId)}`);
-            if (r.ok) {
-              const j = await r.json();
-              if (j && j.dataUrl) {
-                const im = await _loadImgTag(j.dataUrl, false);
-                photo._qualityLabel = 'Original 1:1 (Descargada ✓)';
-                lruSet(imgCache, photo.id, im, MAX_IMG_CACHE);
-                try {
-                  const blob = dataUrlToBlob(j.dataUrl);
-                  idbPutPhotoBlob(photo.driveId, blob);
-                } catch {}
-                updateGalleryCardCacheBadge(photo.id, 'local', false);
-                if (getActivePhoto()?.id === photo.id && state.mode === 'editor') renderCanvas();
-                return im;
-              }
+          // 2) Not in local cache -> download from Drive Apps Script (with 1 automatic retry) & persist in IndexedDB
+          if (state.driveEndpoint) {
+            updateGalleryCardCacheBadge(photo.id, 'downloading', false);
+            for (let attempt = 0; attempt < 2; attempt++) {
+              try {
+                const r = await fetch(`${state.driveEndpoint}?action=file&id=${encodeURIComponent(photo.driveId)}`, { redirect: 'follow' });
+                if (r.ok) {
+                  const rawTxt = await r.text();
+                  let j = null;
+                  try { j = JSON.parse(rawTxt); } catch {}
+                  if (j && j.dataUrl) {
+                    const im = await _loadImgTag(j.dataUrl, false);
+                    im._tainted = false;
+                    photo._qualityLabel = 'Original 1:1 (Descargada ✓)';
+                    lruSet(imgCache, photo.id, im, MAX_IMG_CACHE);
+                    try {
+                      const blob = dataUrlToBlob(j.dataUrl);
+                      idbPutPhotoBlob(photo.driveId, blob);
+                    } catch {}
+                    updateGalleryCardCacheBadge(photo.id, 'local', false);
+                    if (getActivePhoto()?.id === photo.id && state.mode === 'editor') renderCanvas();
+                    return im;
+                  }
+                }
+              } catch {}
+              if (attempt === 0) await new Promise(res => setTimeout(res, 700));
             }
-          } catch {}
-          updateGalleryCardCacheBadge(photo.id, 'cloud', false);
+            updateGalleryCardCacheBadge(photo.id, 'cloud', false);
+          }
         }
-        // Fallback to high-res CDN if Apps Script proxy unreachable
+        // Fallback to high-res CDN: only cache CORS-clean images in imgCache!
         for (const item of [{ u: photo.hdUrl, q: 'Alta Res (Drive)' }, { u: photo.thumbUrl, q: 'Vista previa' }].filter(x => x.u)) {
-          try { const im = await _loadImgTag(item.u, true); photo._qualityLabel = item.q; lruSet(imgCache, photo.id, im, MAX_IMG_CACHE); return im; } catch {}
-          try { const im = await _loadImgTag(item.u, false); photo._qualityLabel = item.q; lruSet(imgCache, photo.id, im, MAX_IMG_CACHE); return im; } catch {}
+          try {
+            const im = await _loadImgTag(item.u, true);
+            im._tainted = false;
+            photo._qualityLabel = item.q;
+            lruSet(imgCache, photo.id, im, MAX_IMG_CACHE);
+            return im;
+          } catch {}
+        }
+        // For interactive preview only (NEVER for export/download/upload), allow non-CORS fallback in fastPreviewCache
+        if (!requireCorsClean) {
+          for (const item of [{ u: photo.hdUrl, q: 'Vista previa (solo lectura)' }, { u: photo.thumbUrl, q: 'Vista previa (solo lectura)' }].filter(x => x.u)) {
+            try {
+              const im = await _loadImgTag(item.u, false);
+              im._tainted = true;
+              photo._qualityLabel = item.q;
+              lruSet(fastPreviewCache, photo.id, im, MAX_FAST_CACHE);
+              return im;
+            } catch {}
+          }
         }
         return null;
       })().finally(() => pendingOriginalFetches.delete(photo.id));
@@ -2025,17 +2372,21 @@
 
     // Progressive 2-stage loader:
     // - If already in IndexedDB local cache: loads 100% Original 1:1 directly in ~15ms (zero network!).
-    // - requireOriginal=true (Export/Download/AI): ALWAYS waits for 100% Original 1:1 file.
+    // - requireOriginal=true (Export/Download/AI): ALWAYS waits for a CORS-clean 1:1 file (never tainted).
     // - requireOriginal=false (Interactive Preview): Shows instant CDN w1600 (~150ms) while upgrading to 1:1 in background!
     async function loadImageSafe(photo, requireOriginal = false) {
       if (!photo) return null;
-      if (imgCache.has(photo.id)) return imgCache.get(photo.id);
+      if (imgCache.has(photo.id)) {
+        const cached = imgCache.get(photo.id);
+        if (cached && !cached._tainted) return cached;
+        imgCache.delete(photo.id);
+      }
       if (photo.localUrl || requireOriginal || (photo.driveId && cachedDriveIds.has(String(photo.driveId)))) {
-        return await fetchDriveOriginal1to1(photo);
+        return await fetchDriveOriginal1to1(photo, !!requireOriginal);
       }
 
       // Start silent background download of 100% Original 1:1 right away
-      fetchDriveOriginal1to1(photo);
+      fetchDriveOriginal1to1(photo, false);
 
       // Return fast high-res CDN preview immediately if cached or load it in ~150ms
       if (fastPreviewCache.has(photo.id)) return fastPreviewCache.get(photo.id);
@@ -2045,12 +2396,13 @@
       if (fastUrl) {
         try {
           const fastImg = await _loadImgTag(fastUrl, false);
+          fastImg._tainted = true;
           photo._qualityLabel = 'Vista HD rápida (cargando 1:1...)';
           lruSet(fastPreviewCache, photo.id, fastImg, MAX_FAST_CACHE);
           return fastImg;
         } catch {}
       }
-      return await fetchDriveOriginal1to1(photo);
+      return await fetchDriveOriginal1to1(photo, false);
     }
 
     // Silently prefetch next 2 photos in the active album so clicking Next is 0ms instant!
@@ -2072,6 +2424,7 @@
       if (logoImgCache.has(src)) return Promise.resolve(logoImgCache.get(src));
       return new Promise(resolve => {
         const im = new Image();
+        if (/^https?:\/\//i.test(String(src || ''))) im.crossOrigin = 'anonymous';
         im.onload = () => { logoImgCache.set(src, im); resolve(im); };
         im.onerror = () => resolve(null);
         im.src = src;
@@ -2315,6 +2668,7 @@
       if (!targets.length) return showToast('Esta caja solo tiene la foto actual', 'info');
       const snap = JSON.stringify(srcPhoto.edits);
       targets.forEach(t => { t.edits = JSON.parse(snap); });
+      scheduleProjectAutoSave();
       renderLeftGallery();
       showToast(`Diseño uniforme aplicado a las ${targets.length + 1} fotos de "${box.name}"`, 'ok');
     }
@@ -2361,18 +2715,25 @@
       const folderName = `${baseFolder}_${box.name.replace(/[^a-zA-Z0-9 _-]+/g, '').trim() || 'Caja'}`;
       const replaceExisting = !!document.getElementById('exp-drive-replace')?.checked;
       let okCount = 0;
+      let firstErr = '';
       try {
         for (let i = 0; i < targets.length; i++) {
           const ph = targets[i];
           setProgress(true, `Subiendo Caja "${box.name}" (${i + 1}/${targets.length})`, ((i + 0.5) / targets.length) * 100, `${folderName} / ${ph.name}`);
-          const out = await renderPhotoBlob(ph, { suffix: replaceExisting ? '' : undefined });
-          if (!out || !out.blob) continue;
-          const b64 = await blobToBase64(out.blob);
-          const resp = await postToDrive({ action: 'upload', folderName, fileName: out.filename, mimeType: out.mimeType, dataUrl: b64, replaceExisting });
-          if (resp && resp.ok !== false) okCount++;
+          try {
+            const out = await renderPhotoForDrive(ph, { suffix: replaceExisting ? '' : undefined });
+            if (!out || !out.blob) continue;
+            const b64 = await blobToBase64(out.blob);
+            const resp = await postToDrive({ action: 'upload', folderName, fileName: out.filename, mimeType: out.mimeType, dataUrl: b64, replaceExisting });
+            if (resp && resp.ok !== false) okCount++;
+            else if (!firstErr) firstErr = resp?.error || 'Error Drive';
+          } catch (itemErr) {
+            if (!firstErr) firstErr = `${ph.name}: ${itemErr.message}`;
+          }
         }
-        setProgress(true, '¡Caja guardada en Drive!', 100, `${okCount} de ${targets.length} en ${folderName}`);
-        showToast(`Subidas ${okCount}/${targets.length} fotos de "${box.name}" a Drive / ${folderName}`, 'ok');
+        setProgress(true, okCount ? '¡Caja guardada en Drive!' : 'No se pudo subir la caja', 100, `${okCount} de ${targets.length} en ${folderName}`);
+        if (okCount === targets.length) showToast(`Subidas ${okCount}/${targets.length} fotos de "${box.name}" a Drive / ${folderName}`, 'ok');
+        else showToast(`Subidas ${okCount}/${targets.length} fotos de "${box.name}".${firstErr ? ' Error: ' + firstErr : ''}`, okCount > 0 ? 'info' : 'err');
       } catch (e) { showToast('Error subiendo Caja: ' + e.message, 'err'); }
       finally { setTimeout(() => setProgress(false), 850); }
     }
@@ -2428,7 +2789,13 @@
       if (!alb) {
         document.getElementById('left-album-title').textContent = 'Sin álbum';
         document.getElementById('left-album-count').textContent = '0 imágenes';
-        document.getElementById('label-batch-count').textContent = 'Aplicar lote (0)';
+        document.getElementById('label-batch-count').textContent = 'A selec. (0)';
+        const tglBtn = document.getElementById('btn-toggle-select-all');
+        if (tglBtn) tglBtn.textContent = 'Todas';
+        const expSel = document.getElementById('label-export-apply-sel');
+        if (expSel) expSel.textContent = 'A selec. (0)';
+        const expZip = document.getElementById('label-export-zip');
+        if (expZip) expZip.textContent = 'Descargar seleccionadas en ZIP (0)';
         renderBoxesBar(null);
         strip.innerHTML = ''; empty.classList.remove('hidden'); return;
       }
@@ -2436,7 +2803,14 @@
       renderBoxesBar(alb);
       const list = getVisibleGalleryPhotos();
       const checkedCount = list.filter(p => p.checked).length;
-      document.getElementById('label-batch-count').textContent = `Aplicar lote (${checkedCount})`;
+      const totalCheckedAlbum = alb.photos.filter(p => p.checked).length;
+      document.getElementById('label-batch-count').textContent = `A selec. (${checkedCount})`;
+      const tglBtn = document.getElementById('btn-toggle-select-all');
+      if (tglBtn) tglBtn.textContent = (list.length > 0 && checkedCount === list.length) ? 'Ninguna' : 'Todas';
+      const expSel = document.getElementById('label-export-apply-sel');
+      if (expSel) expSel.textContent = `A selec. (${checkedCount})`;
+      const expZip = document.getElementById('label-export-zip');
+      if (expZip) expZip.textContent = `Descargar seleccionadas en ZIP (${totalCheckedAlbum})`;
       document.getElementById('left-album-count').textContent = `${list.length} de ${alb.photos.length} fotos`;
       if (!list.length) { strip.innerHTML = ''; empty.classList.remove('hidden'); return; }
       empty.classList.add('hidden');
@@ -2603,18 +2977,13 @@
         if (syncToDrive && state.driveEndpoint) {
           showToast('PNG guardado localmente • Subiendo a Drive (Logos)...', 'info');
           try {
-            const resp = await fetch(state.driveEndpoint, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({
-                action: 'uploadLogo',
-                fileName: f.name,
-                mimeType: f.type || 'image/png',
-                dataUrl,
-                replaceExisting: true
-              })
+            const j = await postToDrive({
+              action: 'uploadLogo',
+              fileName: f.name,
+              mimeType: f.type || 'image/png',
+              dataUrl,
+              replaceExisting: true
             });
-            const j = await resp.json();
             if (j && j.ok && j.id) {
               c.driveId = j.id;
               await idbSaveCustomLogo(c);
@@ -2636,9 +3005,11 @@
     async function syncDriveCustomLogos(manual = false) {
       if (!state.driveEndpoint) return;
       try {
-        const res = await fetch(`${state.driveEndpoint}?action=logos&_t=${Date.now()}`);
+        const res = await fetch(`${state.driveEndpoint}?action=logos&_t=${Date.now()}`, { redirect: 'follow' });
         if (!res.ok) return;
-        const data = await res.json();
+        const rawTxt = await res.text();
+        let data = null;
+        try { data = JSON.parse(rawTxt); } catch { return; }
         if (!data || !data.ok || !Array.isArray(data.logos)) return;
         if (data.folderUrl) {
           const a = document.getElementById('link-drive-logos-folder');
@@ -3029,14 +3400,50 @@
       p.edits.tonal.exposure = 8; p.edits.tonal.highlights = -14; p.edits.tonal.shadows = 20; p.edits.tonal.vibrance = 22; p.edits.tonal.clarity = 16;
       pushHistory(); renderFilterPresets(); syncRightDockControls(); renderLeftGallery(); renderCanvas(); showToast('Auto-Mejora Lightroom aplicada', 'ok');
     }
-    function setFilterVal(k, v) { const p = getActivePhoto(); if (!p) return; p.edits.filters[k] = v; p.edits.preset = 'custom'; syncRightDockControls(); renderCanvas(); }
-    function setTonalVal(k, v) { const p = getActivePhoto(); if (!p) return; p.edits.tonal[k] = v; p.edits.preset = 'custom'; syncRightDockControls(); renderCanvas(); }
-    function setTransformVal(k, v) { const p = getActivePhoto(); if (!p) return; p.edits.transform[k] = v; syncRightDockControls(); renderCanvas(); }
-    function setFinishVal(k, v) { const p = getActivePhoto(); if (!p) return; p.edits.finish[k] = v; syncRightDockControls(); renderCanvas(); }
+    function setFilterVal(k, v) { const p = getActivePhoto(); if (!p) return; p.edits.filters[k] = v; p.edits.preset = 'custom'; scheduleProjectAutoSave(); syncRightDockControls(); renderCanvas(); }
+    function setTonalVal(k, v) { const p = getActivePhoto(); if (!p) return; p.edits.tonal[k] = v; p.edits.preset = 'custom'; scheduleProjectAutoSave(); syncRightDockControls(); renderCanvas(); }
+    function setTransformVal(k, v) { const p = getActivePhoto(); if (!p) return; p.edits.transform[k] = v; scheduleProjectAutoSave(); syncRightDockControls(); renderCanvas(); }
+    function setFinishVal(k, v) { const p = getActivePhoto(); if (!p) return; p.edits.finish[k] = v; scheduleProjectAutoSave(); syncRightDockControls(); renderCanvas(); }
     function setAspect(aspect) { const p = getActivePhoto(); if (!p) return; p.edits.aspect = aspect; pushHistory(); syncRightDockControls(); renderLeftGallery(); renderCanvas(); }
     function rotatePhoto90() { const p = getActivePhoto(); if (!p) return; p.edits.transform.rotate = (p.edits.transform.rotate + 90) % 360; pushHistory(); renderCanvas(); }
     function flipPhoto(axis) { const p = getActivePhoto(); if (!p) return; if (axis === 'h') p.edits.transform.flipH = !p.edits.transform.flipH; else p.edits.transform.flipV = !p.edits.transform.flipV; pushHistory(); renderCanvas(); }
-    function resetCurrentPhotoEdits() { const p = getActivePhoto(); if (!p) return; p.edits = defaultEdits(); state.selectedLayerId = null; pushHistory(); renderLeftGallery(); syncRightDockControls(); renderCanvas(); showToast('Foto restaurada a original 1:1', 'info'); }
+    function clearPhotoCutoutState(p) {
+      if (!p) return;
+      if (p._aiBlobUrl) { try { URL.revokeObjectURL(p._aiBlobUrl); } catch {} p._aiBlobUrl = null; }
+      if (p._origLocalUrl !== undefined) {
+        p.localUrl = p._origLocalUrl || null;
+        delete p._origLocalUrl;
+      } else if (p.driveId && p.localUrl && String(p.localUrl).startsWith('blob:')) {
+        p.localUrl = null;
+      }
+      p._cutoutOrigCanvas = null;
+      p._cutoutMaskCanvas = null;
+      p._cutoutResultCanvas = null;
+      p._cutoutHistory = [];
+      p._aiMode = null;
+      imgCache.delete(p.id);
+      fastPreviewCache.delete(p.id);
+    }
+
+    function resetPhotoCutoutOnly() {
+      const p = getActivePhoto(); if (!p) return;
+      setCutoutBrushMode(null);
+      clearPhotoCutoutState(p);
+      renderLeftGallery(); renderCanvas();
+      showToast('Recorte IA/manual eliminado — imagen original restaurada', 'ok');
+    }
+
+    function resetCurrentPhotoEdits() {
+      const p = getActivePhoto(); if (!p) return;
+      setCutoutBrushMode(null);
+      clearPhotoCutoutState(p);
+      p.edits = defaultEdits();
+      state.selectedLayerId = null;
+      state.cropLayerId = null;
+      scheduleProjectAutoSave();
+      pushHistory(); renderLeftGallery(); syncRightDockControls(); renderCanvas();
+      showToast('Foto restaurada a original 1:1', 'info');
+    }
 
     // Tools: Compare, Zoom, Focus, Eyedropper, Privacy Brush
     function toggleCompareBeforeAfter() {
@@ -3057,24 +3464,200 @@
     }
     function updateToolBanner() {
       const b = document.getElementById('tool-mode-banner');
+      if (!b) return;
       if (state.eyedropperActive) { b.textContent = 'CUENTAGOTAS ACTIVO — Haz clic en la foto para copiar color'; b.classList.remove('hidden'); }
       else if (state.privacyActive) { b.textContent = 'PINCEL DE PRIVACIDAD ACTIVO — Pinta sobre zonas a proteger'; b.classList.remove('hidden'); }
+      else if (state.cutoutBrushMode === 'erase') { b.textContent = '🧹 BORRAR FONDO — Pinta con tu dedo lo que deseas eliminar'; b.classList.remove('hidden'); }
+      else if (state.cutoutBrushMode === 'restore') { b.textContent = '🖌️ CONSERVAR SUJETO — Pinta con tu dedo lo que deseas recuperar'; b.classList.remove('hidden'); }
+      else if (state.cutoutBrushMode === 'pan') { b.textContent = '🖐️ MOVER LIENZO — Arrastra para desplazarte con zoom sin pintar'; b.classList.remove('hidden'); }
       else { b.classList.add('hidden'); }
     }
     function toggleEyedropper() {
       state.eyedropperActive = !state.eyedropperActive;
-      if (state.eyedropperActive) state.privacyActive = false;
+      if (state.eyedropperActive) { state.privacyActive = false; setCutoutBrushMode(null); }
       document.getElementById('btn-eyedropper').classList.toggle('ring-2', state.eyedropperActive);
       document.getElementById('btn-privacy-tool').classList.toggle('ring-2', state.privacyActive);
       updateToolBanner();
     }
     function togglePrivacyBrush() {
       state.privacyActive = !state.privacyActive;
-      if (state.privacyActive) state.eyedropperActive = false;
+      if (state.privacyActive) { state.eyedropperActive = false; setCutoutBrushMode(null); }
       document.getElementById('btn-privacy-tool').classList.toggle('ring-2', state.privacyActive);
       document.getElementById('btn-eyedropper').classList.toggle('ring-2', state.eyedropperActive);
       document.getElementById('btn-privacy-panel-toggle').textContent = state.privacyActive ? 'Desactivar pincel' : 'Activar pincel';
       updateToolBanner();
+    }
+
+    function syncCutoutBrushButtons() {
+      const m = state.cutoutBrushMode;
+      const map = [
+        ['btn-cutout-erase', 'erase', 'bg-rose-600 border-rose-300 text-white'],
+        ['btn-cutout-restore', 'restore', 'bg-emerald-600 border-emerald-300 text-white'],
+        ['btn-cutout-pan', 'pan', 'bg-sky-600 border-sky-300 text-white']
+      ];
+      map.forEach(([id, key, activeCls]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const act = m === key;
+        el.className = 'py-2 rounded-xl text-[11px] font-bold border transition ' + (act ? activeCls : 'bg-[#0a0f1c] border-slate-700 text-slate-200 hover:border-violet-400');
+      });
+      document.getElementById('btn-cutout-done')?.classList.toggle('hidden', !m);
+      const sc = document.getElementById('studio-canvas');
+      if (sc) sc.style.cursor = m === 'pan' ? 'grab' : (m ? 'crosshair' : 'default');
+    }
+
+    async function setCutoutBrushMode(mode) {
+      if (mode && state.cutoutBrushMode === mode) mode = null;
+      state.cutoutBrushMode = mode;
+      if (mode) {
+        state.eyedropperActive = false;
+        state.privacyActive = false;
+        state.selectedLayerId = null;
+        document.getElementById('btn-eyedropper')?.classList.remove('ring-2');
+        document.getElementById('btn-privacy-tool')?.classList.remove('ring-2');
+        const p = getActivePhoto();
+        if (p && (mode === 'erase' || mode === 'restore')) {
+          await ensureCutoutBuffers(p);
+        }
+      }
+      syncCutoutBrushButtons();
+      updateToolBanner();
+      renderCanvas();
+    }
+
+    async function ensureCutoutBuffers(p) {
+      if (!p) return false;
+      if (p._cutoutOrigCanvas && p._cutoutMaskCanvas) return true;
+      const baseImg = await loadImageSafe(p, true);
+      if (!baseImg) return false;
+      const w = baseImg.naturalWidth || baseImg.width;
+      const h = baseImg.naturalHeight || baseImg.height;
+      if (p._origLocalUrl === undefined) p._origLocalUrl = p.localUrl || null;
+
+      const origC = document.createElement('canvas');
+      origC.width = w; origC.height = h;
+      origC.getContext('2d').drawImage(baseImg, 0, 0, w, h);
+
+      const maskC = document.createElement('canvas');
+      maskC.width = w; maskC.height = h;
+      const mctx = maskC.getContext('2d');
+      mctx.fillStyle = '#ffffff';
+      mctx.fillRect(0, 0, w, h);
+
+      p._cutoutOrigCanvas = origC;
+      p._cutoutMaskCanvas = maskC;
+      p._cutoutHistory = [];
+      p._aiMode = p._aiMode || 'remove';
+      rebuildCutoutPreview(p);
+      return true;
+    }
+
+    function pushCutoutMaskSnapshot(p) {
+      if (!p || !p._cutoutMaskCanvas) return;
+      if (!Array.isArray(p._cutoutHistory)) p._cutoutHistory = [];
+      const snap = document.createElement('canvas');
+      snap.width = p._cutoutMaskCanvas.width;
+      snap.height = p._cutoutMaskCanvas.height;
+      snap.getContext('2d').drawImage(p._cutoutMaskCanvas, 0, 0);
+      p._cutoutHistory.push(snap);
+      if (p._cutoutHistory.length > 15) p._cutoutHistory.shift();
+    }
+
+    function undoCutoutStroke() {
+      const p = getActivePhoto();
+      if (!p || !p._cutoutMaskCanvas || !p._cutoutHistory || !p._cutoutHistory.length) {
+        return showToast('No hay trazos de recorte para deshacer', 'info');
+      }
+      const prev = p._cutoutHistory.pop();
+      const mctx = p._cutoutMaskCanvas.getContext('2d');
+      mctx.clearRect(0, 0, p._cutoutMaskCanvas.width, p._cutoutMaskCanvas.height);
+      mctx.drawImage(prev, 0, 0);
+      rebuildCutoutPreview(p);
+      renderCanvas();
+      commitCutoutBlob(p);
+    }
+
+    function paintCutoutDab(p, nx, ny, mode) {
+      if (!p || !p._cutoutMaskCanvas) return;
+      const mc = p._cutoutMaskCanvas;
+      const mctx = mc.getContext('2d');
+      const cx = nx * mc.width;
+      const cy = ny * mc.height;
+      const r = Math.max(4, (Math.min(mc.width, mc.height) * (state.cutoutBrushSize || 4)) / 200);
+      mctx.save();
+      mctx.globalCompositeOperation = mode === 'erase' ? 'destination-out' : 'source-over';
+      if (state.cutoutBrushSoft) {
+        const g = mctx.createRadialGradient(cx, cy, r * 0.35, cx, cy, r);
+        g.addColorStop(0, 'rgba(255,255,255,1)');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        mctx.fillStyle = g;
+      } else {
+        mctx.fillStyle = '#ffffff';
+      }
+      mctx.beginPath();
+      mctx.arc(cx, cy, r, 0, Math.PI * 2);
+      mctx.fill();
+      mctx.restore();
+    }
+
+    function paintCutoutSegment(p, x0, y0, x1, y1, mode) {
+      if (!p || !p._cutoutMaskCanvas) return;
+      const dist = Math.hypot(x1 - x0, y1 - y0);
+      const step = Math.max(0.0025, ((state.cutoutBrushSize || 4) / 100) * 0.18);
+      const steps = Math.max(1, Math.ceil(dist / step));
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        paintCutoutDab(p, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, mode);
+      }
+      rebuildCutoutPreview(p);
+      renderCanvas();
+    }
+
+    function rebuildCutoutPreview(p) {
+      if (!p || !p._cutoutOrigCanvas || !p._cutoutMaskCanvas) return;
+      const w = p._cutoutOrigCanvas.width, h = p._cutoutOrigCanvas.height;
+      if (!p._cutoutResultCanvas || p._cutoutResultCanvas.width !== w || p._cutoutResultCanvas.height !== h) {
+        p._cutoutResultCanvas = document.createElement('canvas');
+        p._cutoutResultCanvas.width = w;
+        p._cutoutResultCanvas.height = h;
+      }
+      const resC = p._cutoutResultCanvas;
+      resC.naturalWidth = w;
+      resC.naturalHeight = h;
+      const rctx = resC.getContext('2d');
+      rctx.clearRect(0, 0, w, h);
+
+      if (p._aiMode === 'bokeh') {
+        rctx.save();
+        rctx.filter = `blur(${Math.max(8, Math.round(w * 0.008))}px)`;
+        rctx.drawImage(p._cutoutOrigCanvas, 0, 0);
+        rctx.restore();
+        const fgC = document.createElement('canvas');
+        fgC.width = w; fgC.height = h;
+        const fctx = fgC.getContext('2d');
+        fctx.drawImage(p._cutoutOrigCanvas, 0, 0);
+        fctx.globalCompositeOperation = 'destination-in';
+        fctx.drawImage(p._cutoutMaskCanvas, 0, 0);
+        rctx.drawImage(fgC, 0, 0);
+      } else {
+        rctx.drawImage(p._cutoutOrigCanvas, 0, 0);
+        rctx.globalCompositeOperation = 'destination-in';
+        rctx.drawImage(p._cutoutMaskCanvas, 0, 0);
+        rctx.globalCompositeOperation = 'source-over';
+      }
+      p._qualityLabel = p._aiMode === 'bokeh' ? 'Retrato Bokeh IA + Manual' : 'Recorte PNG Transparente';
+      lruSet(imgCache, p.id, resC, MAX_IMG_CACHE);
+    }
+
+    function commitCutoutBlob(p) {
+      if (!p || !p._cutoutResultCanvas || !p._cutoutResultCanvas.toBlob) return;
+      p._cutoutResultCanvas.toBlob(blob => {
+        if (!blob) return;
+        const nextUrl = URL.createObjectURL(blob);
+        if (p._aiBlobUrl) { try { URL.revokeObjectURL(p._aiBlobUrl); } catch {} }
+        p._aiBlobUrl = nextUrl;
+        p.localUrl = nextUrl;
+      }, 'image/png');
     }
     function undoPrivacyStroke() { const p = getActivePhoto(); if (!p || !p.edits.privacyStrokes.length) return; p.edits.privacyStrokes.pop(); pushHistory(); renderCanvas(); }
     function clearPrivacyStrokes() { const p = getActivePhoto(); if (!p) return; p.edits.privacyStrokes = []; pushHistory(); renderCanvas(); }
@@ -3093,45 +3676,51 @@
         const removeBackground = mod.removeBackground || mod.default;
         if (typeof removeBackground !== 'function') throw new Error('Módulo IA no disponible');
 
-        const baseImg = await loadImageSafe(p, true);
-        if (!baseImg) throw new Error('No se pudo leer la imagen base');
-        const srcCanvas = document.createElement('canvas');
-        srcCanvas.width = baseImg.naturalWidth; srcCanvas.height = baseImg.naturalHeight;
-        srcCanvas.getContext('2d').drawImage(baseImg, 0, 0);
+        if (p._origLocalUrl === undefined) p._origLocalUrl = p.localUrl || null;
+        let srcCanvas;
+        if (p._cutoutOrigCanvas) {
+          srcCanvas = p._cutoutOrigCanvas;
+        } else {
+          const baseImg = await loadImageSafe(p, true);
+          if (!baseImg) throw new Error('No se pudo leer la imagen base');
+          srcCanvas = document.createElement('canvas');
+          srcCanvas.width = baseImg.naturalWidth || baseImg.width;
+          srcCanvas.height = baseImg.naturalHeight || baseImg.height;
+          srcCanvas.getContext('2d').drawImage(baseImg, 0, 0);
+          p._cutoutOrigCanvas = srcCanvas;
+        }
         const srcBlob = await new Promise(r => srcCanvas.toBlob(r, 'image/png'));
 
         box.textContent = 'Segmentando sujeto con IA local...';
         const fgBlob = await removeBackground(srcBlob);
         const fgUrl = URL.createObjectURL(fgBlob);
+        let fgImg;
+        try {
+          fgImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = fgUrl; });
+        } finally {
+          URL.revokeObjectURL(fgUrl);
+        }
+
+        const maskC = document.createElement('canvas');
+        maskC.width = srcCanvas.width; maskC.height = srcCanvas.height;
+        const mctx = maskC.getContext('2d');
+        mctx.drawImage(fgImg, 0, 0, maskC.width, maskC.height);
+        mctx.globalCompositeOperation = 'source-in';
+        mctx.fillStyle = '#ffffff';
+        mctx.fillRect(0, 0, maskC.width, maskC.height);
+        mctx.globalCompositeOperation = 'source-over';
+
+        p._cutoutMaskCanvas = maskC;
+        p._cutoutHistory = [];
+        p._aiMode = mode === 'remove' ? 'remove' : 'bokeh';
+        rebuildCutoutPreview(p);
+        commitCutoutBlob(p);
 
         if (mode === 'remove') {
-          if (p._aiBlobUrl) { try { URL.revokeObjectURL(p._aiBlobUrl); } catch {} }
-          p._aiBlobUrl = fgUrl;
-          p.localUrl = fgUrl;
-          imgCache.delete(p.id);
-          box.textContent = 'Fondo eliminado en PNG transparente con éxito.';
-          showToast('Fondo eliminado con IA local (PNG transparente)', 'ok');
+          box.textContent = 'Fondo eliminado ✓ Puedes pulir bordes con el Pincel de Recorte (Borrar / Conservar) debajo.';
+          showToast('Fondo eliminado — usa Borrar/Conservar si deseas pulir detalles', 'ok');
         } else {
-          // Portrait Bokeh: blurred original background + crisp AI foreground on top
-          let fgImg;
-          try {
-            fgImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = fgUrl; });
-          } finally {
-            URL.revokeObjectURL(fgUrl);
-          }
-          const outC = document.createElement('canvas');
-          outC.width = baseImg.naturalWidth; outC.height = baseImg.naturalHeight;
-          const octx = outC.getContext('2d');
-          octx.filter = `blur(${Math.max(8, Math.round(baseImg.naturalWidth * 0.008))}px)`;
-          octx.drawImage(baseImg, 0, 0);
-          octx.filter = 'none';
-          octx.drawImage(fgImg, 0, 0, outC.width, outC.height);
-          const bokehBlob = await new Promise(r => outC.toBlob(r, 'image/png'));
-          if (p._aiBlobUrl) { try { URL.revokeObjectURL(p._aiBlobUrl); } catch {} }
-          p._aiBlobUrl = URL.createObjectURL(bokehBlob);
-          p.localUrl = p._aiBlobUrl;
-          imgCache.delete(p.id);
-          box.textContent = 'Modo Retrato Bokeh aplicado con éxito.';
+          box.textContent = 'Modo Retrato Bokeh aplicado ✓ Puedes afinar el sujeto con Borrar / Conservar.';
           showToast('Modo Retrato IA aplicado', 'ok');
         }
         renderCanvas();
@@ -3389,10 +3978,23 @@
       state.history = state.history.slice(0, state.historyIndex + 1); state.history.push(snap);
       if (state.history.length > 30) state.history.shift();
       state.historyIndex = state.history.length - 1; updateUndoButtons();
+      if (state.history.length > 1) scheduleProjectAutoSave();
     }
     function updateUndoButtons() { document.getElementById('btn-undo').disabled = state.historyIndex <= 0; document.getElementById('btn-redo').disabled = state.historyIndex >= state.history.length - 1; }
-    function undo() { const p = getActivePhoto(); if (!p || state.historyIndex <= 0) return; state.historyIndex--; p.edits = JSON.parse(state.history[state.historyIndex]); updateUndoButtons(); syncRightDockControls(); renderCanvas(); }
-    function redo() { const p = getActivePhoto(); if (!p || state.historyIndex >= state.history.length - 1) return; state.historyIndex++; p.edits = JSON.parse(state.history[state.historyIndex]); updateUndoButtons(); syncRightDockControls(); renderCanvas(); }
+    function _applyHistoryAt(idx) {
+      const p = getActivePhoto(); if (!p) return;
+      try {
+        const parsed = JSON.parse(state.history[idx]);
+        p.edits = parsed;
+        ensureEditsSchema(p);
+        if (state.cropLayerId && !p.edits.layers.some(l => l.id === state.cropLayerId)) state.cropLayerId = null;
+        if (state.selectedLayerId && !p.edits.layers.some(l => l.id === state.selectedLayerId)) state.selectedLayerId = null;
+      } catch {}
+      scheduleProjectAutoSave();
+      updateUndoButtons(); syncRightDockControls(); renderCanvas();
+    }
+    function undo() { const p = getActivePhoto(); if (!p || state.historyIndex <= 0) return; state.historyIndex--; _applyHistoryAt(state.historyIndex); }
+    function redo() { const p = getActivePhoto(); if (!p || state.historyIndex >= state.history.length - 1) return; state.historyIndex++; _applyHistoryAt(state.historyIndex); }
 
     // =========================================================================
     // 8. DETERMINISTIC 1:1 WYSIWYG COMPOSITOR + PRO TONAL ENGINE
@@ -3648,10 +4250,40 @@
           if (l.type === 'logo') {
             const lim = await loadLogoImage(l.src);
             if (lim) {
-              const tw = (l.scale / 100) * w, th = tw * (lim.naturalHeight / Math.max(1, lim.naturalWidth));
-              if (l.shadow) { ctx.shadowColor = 'rgba(0,0,0,0.48)'; ctx.shadowBlur = Math.max(6, w*0.01); ctx.shadowOffsetY = 3; }
-              drawImageHighQuality(ctx, lim, -tw/2, -th/2, tw, th);
-              hitBoxes.push({ id: l.id, cx, cy, hw: tw/2, hh: th/2, rot: l.rotation || 0 });
+              const c = l.crop || { top: 0, right: 0, bottom: 0, left: 0 };
+              const cl = Math.max(0, Math.min(0.45, c.left || 0));
+              const cr = Math.max(0, Math.min(0.45, c.right || 0));
+              const ct = Math.max(0, Math.min(0.45, c.top || 0));
+              const cb = Math.max(0, Math.min(0.45, c.bottom || 0));
+              const fullW = (l.scale / 100) * w;
+              const fullH = fullW * (lim.naturalHeight / Math.max(1, lim.naturalWidth));
+              const visW = Math.max(8, fullW * (1 - cl - cr));
+              const visH = Math.max(8, fullH * (1 - ct - cb));
+              const sx = cl * lim.naturalWidth;
+              const sy = ct * lim.naturalHeight;
+              const sw = Math.max(2, (1 - cl - cr) * lim.naturalWidth);
+              const sh = Math.max(2, (1 - ct - cb) * lim.naturalHeight);
+              const isCropping = !opts.forExport && state.cropLayerId === l.id;
+
+              if (isCropping) {
+                ctx.save();
+                ctx.globalAlpha = ((l.opacity ?? 100) / 100) * 0.28;
+                ctx.drawImage(lim, -fullW / 2, -fullH / 2, fullW, fullH);
+                ctx.restore();
+                const ox = -fullW / 2 + cl * fullW;
+                const oy = -fullH / 2 + ct * fullH;
+                if (l.shadow) { ctx.shadowColor = 'rgba(0,0,0,0.48)'; ctx.shadowBlur = Math.max(6, w*0.01); ctx.shadowOffsetY = 3; }
+                ctx.drawImage(lim, sx, sy, sw, sh, ox, oy, visW, visH);
+                hitBoxes.push({ id: l.id, cx, cy, hw: visW/2, hh: visH/2, fullW, fullH, cl, cr, ct, cb, ox: cx + ox, oy: cy + oy, visW, visH, rot: l.rotation || 0 });
+              } else {
+                if (l.shadow) { ctx.shadowColor = 'rgba(0,0,0,0.48)'; ctx.shadowBlur = Math.max(6, w*0.01); ctx.shadowOffsetY = 3; }
+                if (cl > 0 || cr > 0 || ct > 0 || cb > 0) {
+                  ctx.drawImage(lim, sx, sy, sw, sh, -visW/2, -visH/2, visW, visH);
+                } else {
+                  drawImageHighQuality(ctx, lim, -visW/2, -visH/2, visW, visH);
+                }
+                hitBoxes.push({ id: l.id, cx, cy, hw: visW/2, hh: visH/2, fullW, fullH, cl, cr, ct, cb, rot: l.rotation || 0 });
+              }
             }
           } else if (l.type === 'fx') {
             const tw = (l.scale / 100) * w;
@@ -3871,19 +4503,109 @@
         paintPhotoPass(defaultEdits()); ctx.restore();
       }
 
-      // Smart Magnetic Guides
-      if (!opts.forExport && (state.activeGuides.x !== null || state.activeGuides.y !== null)) {
-        ctx.save(); ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = Math.max(1.5, w * 0.0018); ctx.setLineDash([6, 4]);
-        if (state.activeGuides.x !== null) { ctx.beginPath(); ctx.moveTo(state.activeGuides.x * w, 0); ctx.lineTo(state.activeGuides.x * w, h); ctx.stroke(); }
-        if (state.activeGuides.y !== null) { ctx.beginPath(); ctx.moveTo(0, state.activeGuides.y * h); ctx.lineTo(w, state.activeGuides.y * h); ctx.stroke(); }
-        ctx.restore();
+      // Canva-Style Smart Magnetic Guides + Live Spacing Measurements + Orientation Badge
+      if (!opts.forExport && state.activeGuides) {
+        const gLines = state.activeGuides.lines || [];
+        const gGaps = state.activeGuides.gaps || [];
+        const gAng = state.activeGuides.angleBadge;
+        const lw = Math.max(1.6, w * 0.0018);
+        const fontPx = Math.max(11, Math.round(w * 0.012));
+
+        const drawPillLabel = (tx, ty, text, bg) => {
+          ctx.save();
+          ctx.font = `700 ${fontPx}px Inter, sans-serif`;
+          const tw = ctx.measureText(text).width + 12;
+          const th = fontPx + 8;
+          const bx = Math.max(4, Math.min(w - tw - 4, tx - tw / 2));
+          const by = Math.max(4, Math.min(h - th - 4, ty - th / 2));
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(bx, by, tw, th, 6) : ctx.rect(bx, by, tw, th);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(text, bx + tw / 2, by + th / 2 + 0.5);
+          ctx.restore();
+        };
+
+        // 1) Alignment Lines (Center, 1/4, 1/3, 2/3, 3/4, Safe Margin, Object-to-Object)
+        for (const gl of gLines) {
+          ctx.save();
+          const color = gl.kind === 'center' || gl.kind === 'object' ? '#f43f5e' : (gl.kind === 'margin' ? '#f59e0b' : '#22d3ee');
+          ctx.strokeStyle = color;
+          ctx.lineWidth = gl.kind === 'center' || gl.kind === 'object' ? lw * 1.2 : lw;
+          ctx.setLineDash(gl.kind === 'center' || gl.kind === 'object' ? [] : [7, 5]);
+          ctx.beginPath();
+          if (gl.axis === 'x') {
+            const px = gl.pos * w;
+            ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+            if (gl.label) drawPillLabel(px, Math.max(22, h * 0.045), gl.label, color);
+          } else {
+            const py = gl.pos * h;
+            ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+            if (gl.label) drawPillLabel(Math.max(36, w * 0.07), py, gl.label, color);
+          }
+          ctx.restore();
+        }
+
+        // 2) Live Object-to-Object Distance / Equal-Spacing Indicators
+        for (const gp of gGaps) {
+          ctx.save();
+          const col = gp.equal ? '#10b981' : '#ec4899';
+          ctx.strokeStyle = col; ctx.lineWidth = lw * 1.25;
+          const cap = Math.max(5, w * 0.006);
+          ctx.beginPath();
+          if (gp.axis === 'x') {
+            ctx.moveTo(gp.from, gp.cross); ctx.lineTo(gp.to, gp.cross);
+            ctx.moveTo(gp.from, gp.cross - cap); ctx.lineTo(gp.from, gp.cross + cap);
+            ctx.moveTo(gp.to, gp.cross - cap); ctx.lineTo(gp.to, gp.cross + cap);
+            ctx.stroke();
+            drawPillLabel((gp.from + gp.to) / 2, gp.cross - fontPx - 2, `${gp.equal ? '= ' : ''}${gp.distPx} px`, col);
+          } else {
+            ctx.moveTo(gp.cross, gp.from); ctx.lineTo(gp.cross, gp.to);
+            ctx.moveTo(gp.cross - cap, gp.from); ctx.lineTo(gp.cross + cap, gp.from);
+            ctx.moveTo(gp.cross - cap, gp.to); ctx.lineTo(gp.cross + cap, gp.to);
+            ctx.stroke();
+            drawPillLabel(gp.cross + fontPx * 2.2, (gp.from + gp.to) / 2, `${gp.equal ? '= ' : ''}${gp.distPx} px`, col);
+          }
+          ctx.restore();
+        }
+
+        // 3) Live Rotation / Orientation Angle Badge
+        if (gAng) {
+          const isCardinal = (Math.abs(gAng.deg) % 90) === 0;
+          drawPillLabel(gAng.x, gAng.y, `${gAng.deg}°`, isCardinal ? '#10b981' : '#f59e0b');
+        }
       }
 
       // Selection Box + Touch-Friendly Resize, Rotate & Red Delete Handles (preview only)
       if (!opts.forExport && opts.splitComparePct == null && !opts.rawOriginal && state.selectedLayerId) {
         const hb = hitBoxes.find(b => b.id === state.selectedLayerId);
         const selLayerObj = edits.layers.find(x => x.id === state.selectedLayerId);
-        if (hb && selLayerObj?.locked) {
+        if (hb && selLayerObj && state.cropLayerId === selLayerObj.id && selLayerObj.type === 'logo') {
+          const x1 = hb.ox ?? (hb.cx - hb.hw);
+          const y1 = hb.oy ?? (hb.cy - hb.hh);
+          const x2 = x1 + (hb.visW ?? hb.hw * 2);
+          const y2 = y1 + (hb.visH ?? hb.hh * 2);
+          const midX = (x1 + x2) / 2, midY = (y1 + y2) / 2;
+          const barLen = Math.max(24, Math.min(48, Math.min(x2 - x1, y2 - y1) * 0.45));
+          const barThick = Math.max(7, Math.round(w * 0.008));
+          ctx.save();
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = Math.max(2.5, w * 0.0026);
+          ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+          // 4 Thick White Canva-Style Crop Handles (Top, Bottom, Left, Right)
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+          const drawBar = (bx, by, bw, bh) => {
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 5) : ctx.rect(bx, by, bw, bh);
+            ctx.fill(); ctx.stroke();
+          };
+          drawBar(midX - barLen / 2, y1 - barThick / 2, barLen, barThick); // Top
+          drawBar(midX - barLen / 2, y2 - barThick / 2, barLen, barThick); // Bottom
+          drawBar(x1 - barThick / 2, midY - barLen / 2, barThick, barLen); // Left
+          drawBar(x2 - barThick / 2, midY - barLen / 2, barThick, barLen); // Right
+          ctx.restore();
+        } else if (hb && selLayerObj?.locked) {
           const hs = Math.max(13, Math.round(w * 0.015));
           const pad = 8;
           const x1 = hb.cx - hb.hw - pad, y1 = hb.cy - hb.hh - pad;
@@ -4010,22 +4732,223 @@
       setTimeout(() => { if (state.mode === 'editor') renderCanvas(); }, 40);
     }
 
+    function toggleLayerCropMode(force = null) {
+      const l = getSelectedLayer();
+      if (force === false || !l || l.type !== 'logo' || l.locked) {
+        state.cropLayerId = null;
+      } else {
+        state.cropLayerId = (force === true || state.cropLayerId !== l.id) ? l.id : null;
+        if (state.cropLayerId && !l.crop) l.crop = { top: 0, right: 0, bottom: 0, left: 0 };
+      }
+      updateLayerQuickBar();
+      renderCanvas();
+    }
+
+    function resetSelectedLayerCrop() {
+      const l = getSelectedLayer();
+      if (!l || l.type !== 'logo') return;
+      l.crop = { top: 0, right: 0, bottom: 0, left: 0 };
+      pushHistory(); renderCanvas();
+      showToast('Recorte del PNG restablecido', 'info');
+    }
+
+    function computeSmartGuides(layer, nx, ny, cw, ch) {
+      const lines = [];
+      const gaps = [];
+      const snapTol = 0.013;
+      const myHb = lastHitBoxes.find(b => b.id === layer.id);
+      const hwN = myHb ? (myHb.hw / cw) : 0.06;
+      const hhN = myHb ? (myHb.hh / ch) : 0.06;
+
+      let snappedX = false, snappedY = false;
+
+      // 1) Canvas Structural Guides (Center, 1/4, 1/3, 2/3, 3/4, Safe Margins)
+      const xRefs = [
+        { pos: 0.5, kind: 'center', label: 'Centro' },
+        { pos: 0.25, kind: 'fraction', label: '1/4' },
+        { pos: 1 / 3, kind: 'fraction', label: '1/3' },
+        { pos: 2 / 3, kind: 'fraction', label: '2/3' },
+        { pos: 0.75, kind: 'fraction', label: '3/4' },
+        { pos: 0.06, kind: 'margin', label: 'Margen' },
+        { pos: 0.94, kind: 'margin', label: 'Margen' }
+      ];
+      for (const r of xRefs) {
+        if (Math.abs(nx - r.pos) < snapTol) {
+          nx = r.pos; snappedX = true;
+          lines.push({ axis: 'x', pos: r.pos, kind: r.kind, label: r.label });
+          break;
+        }
+        // Edge snap to safe margins
+        if (r.kind === 'margin') {
+          if (r.pos < 0.5 && Math.abs((nx - hwN) - r.pos) < snapTol) {
+            nx = r.pos + hwN; snappedX = true;
+            lines.push({ axis: 'x', pos: r.pos, kind: 'margin', label: 'Margen' });
+            break;
+          }
+          if (r.pos > 0.5 && Math.abs((nx + hwN) - r.pos) < snapTol) {
+            nx = r.pos - hwN; snappedX = true;
+            lines.push({ axis: 'x', pos: r.pos, kind: 'margin', label: 'Margen' });
+            break;
+          }
+        }
+      }
+
+      const yRefs = [
+        { pos: 0.5, kind: 'center', label: 'Centro' },
+        { pos: 0.25, kind: 'fraction', label: '1/4' },
+        { pos: 1 / 3, kind: 'fraction', label: '1/3' },
+        { pos: 2 / 3, kind: 'fraction', label: '2/3' },
+        { pos: 0.75, kind: 'fraction', label: '3/4' },
+        { pos: 0.06, kind: 'margin', label: 'Margen' },
+        { pos: 0.94, kind: 'margin', label: 'Margen' }
+      ];
+      for (const r of yRefs) {
+        if (Math.abs(ny - r.pos) < snapTol) {
+          ny = r.pos; snappedY = true;
+          lines.push({ axis: 'y', pos: r.pos, kind: r.kind, label: r.label });
+          break;
+        }
+        if (r.kind === 'margin') {
+          if (r.pos < 0.5 && Math.abs((ny - hhN) - r.pos) < snapTol) {
+            ny = r.pos + hhN; snappedY = true;
+            lines.push({ axis: 'y', pos: r.pos, kind: 'margin', label: 'Margen' });
+            break;
+          }
+          if (r.pos > 0.5 && Math.abs((ny + hhN) - r.pos) < snapTol) {
+            ny = r.pos - hhN; snappedY = true;
+            lines.push({ axis: 'y', pos: r.pos, kind: 'margin', label: 'Margen' });
+            break;
+          }
+        }
+      }
+
+      // 2) Object-to-Object Alignment (Centers & Edges)
+      const others = lastHitBoxes.filter(b => b.id !== layer.id);
+      const objTol = 0.012;
+      for (const o of others) {
+        const ocx = o.cx / cw, ocy = o.cy / ch;
+        const ohw = o.hw / cw, ohh = o.hh / ch;
+        if (!snappedX) {
+          const xChecks = [
+            { myEdge: nx, target: ocx, shift: 0, label: 'Alineado' },
+            { myEdge: nx - hwN, target: ocx - ohw, shift: hwN, label: 'Borde Izq' },
+            { myEdge: nx + hwN, target: ocx + ohw, shift: -hwN, label: 'Borde Der' },
+            { myEdge: nx - hwN, target: ocx + ohw, shift: hwN, label: '' },
+            { myEdge: nx + hwN, target: ocx - ohw, shift: -hwN, label: '' }
+          ];
+          for (const c of xChecks) {
+            if (Math.abs(c.myEdge - c.target) < objTol) {
+              nx = c.target + c.shift; snappedX = true;
+              lines.push({ axis: 'x', pos: c.target, kind: 'object', label: c.label });
+              break;
+            }
+          }
+        }
+        if (!snappedY) {
+          const yChecks = [
+            { myEdge: ny, target: ocy, shift: 0, label: 'Alineado' },
+            { myEdge: ny - hhN, target: ocy - ohh, shift: hhN, label: 'Borde Sup' },
+            { myEdge: ny + hhN, target: ocy + ohh, shift: -hhN, label: 'Borde Inf' },
+            { myEdge: ny - hhN, target: ocy + ohh, shift: hhN, label: '' },
+            { myEdge: ny + hhN, target: ocy - ohh, shift: -hhN, label: '' }
+          ];
+          for (const c of yChecks) {
+            if (Math.abs(c.myEdge - c.target) < objTol) {
+              ny = c.target + c.shift; snappedY = true;
+              lines.push({ axis: 'y', pos: c.target, kind: 'object', label: c.label });
+              break;
+            }
+          }
+        }
+      }
+
+      // 3) Live Spacing / Distance Badges between nearby aligned layers + Equal-Spacing Snap!
+      const myL = (nx - hwN) * cw, myR = (nx + hwN) * cw;
+      const myT = (ny - hhN) * ch, myB = (ny + hhN) * ch;
+      const myCx = nx * cw, myCy = ny * ch;
+
+      let leftNeighbor = null, rightNeighbor = null, topNeighbor = null, botNeighbor = null;
+      for (const o of others) {
+        const oL = o.cx - o.hw, oR = o.cx + o.hw, oT = o.cy - o.hh, oB = o.cy + o.hh;
+        const yOverlap = Math.min(myB, oB) - Math.max(myT, oT) > -18;
+        const xOverlap = Math.min(myR, oR) - Math.max(myL, oL) > -18;
+        if (yOverlap) {
+          if (oR <= myL) {
+            const d = myL - oR;
+            if (!leftNeighbor || d < leftNeighbor.d) leftNeighbor = { o, d, from: oR, to: myL, cross: (Math.max(myT, oT) + Math.min(myB, oB)) / 2 };
+          } else if (oL >= myR) {
+            const d = oL - myR;
+            if (!rightNeighbor || d < rightNeighbor.d) rightNeighbor = { o, d, from: myR, to: oL, cross: (Math.max(myT, oT) + Math.min(myB, oB)) / 2 };
+          }
+        }
+        if (xOverlap) {
+          if (oB <= myT) {
+            const d = myT - oB;
+            if (!topNeighbor || d < topNeighbor.d) topNeighbor = { o, d, from: oB, to: myT, cross: (Math.max(myL, oL) + Math.min(myR, oR)) / 2 };
+          } else if (oT >= myB) {
+            const d = oT - myB;
+            if (!botNeighbor || d < botNeighbor.d) botNeighbor = { o, d, from: myB, to: oT, cross: (Math.max(myL, oL) + Math.min(myR, oR)) / 2 };
+          }
+        }
+      }
+
+      // Horizontal equal-spacing snap if between 2 objects!
+      if (leftNeighbor && rightNeighbor && Math.abs(leftNeighbor.d - rightNeighbor.d) < 10) {
+        const avgD = (leftNeighbor.d + rightNeighbor.d) / 2;
+        const targetCx = leftNeighbor.from + avgD + hwN * cw;
+        nx = targetCx / cw;
+        const px = Math.round(avgD);
+        gaps.push({ axis: 'x', from: leftNeighbor.from, to: targetCx - hwN * cw, cross: myCy, distPx: px, equal: true });
+        gaps.push({ axis: 'x', from: targetCx + hwN * cw, to: rightNeighbor.to, cross: myCy, distPx: px, equal: true });
+      } else {
+        if (leftNeighbor && leftNeighbor.d > 4 && leftNeighbor.d < cw * 0.45) {
+          gaps.push({ axis: 'x', from: leftNeighbor.from, to: leftNeighbor.to, cross: leftNeighbor.cross, distPx: Math.round(leftNeighbor.d), equal: false });
+        }
+        if (rightNeighbor && rightNeighbor.d > 4 && rightNeighbor.d < cw * 0.45) {
+          gaps.push({ axis: 'x', from: rightNeighbor.from, to: rightNeighbor.to, cross: rightNeighbor.cross, distPx: Math.round(rightNeighbor.d), equal: false });
+        }
+      }
+
+      // Vertical equal-spacing snap if between 2 objects!
+      if (topNeighbor && botNeighbor && Math.abs(topNeighbor.d - botNeighbor.d) < 10) {
+        const avgD = (topNeighbor.d + botNeighbor.d) / 2;
+        const targetCy = topNeighbor.from + avgD + hhN * ch;
+        ny = targetCy / ch;
+        const px = Math.round(avgD);
+        gaps.push({ axis: 'y', from: topNeighbor.from, to: targetCy - hhN * ch, cross: myCx, distPx: px, equal: true });
+        gaps.push({ axis: 'y', from: targetCy + hhN * ch, to: botNeighbor.to, cross: myCx, distPx: px, equal: true });
+      } else {
+        if (topNeighbor && topNeighbor.d > 4 && topNeighbor.d < ch * 0.45) {
+          gaps.push({ axis: 'y', from: topNeighbor.from, to: topNeighbor.to, cross: topNeighbor.cross, distPx: Math.round(topNeighbor.d), equal: false });
+        }
+        if (botNeighbor && botNeighbor.d > 4 && botNeighbor.d < ch * 0.45) {
+          gaps.push({ axis: 'y', from: botNeighbor.from, to: botNeighbor.to, cross: botNeighbor.cross, distPx: Math.round(botNeighbor.d), equal: false });
+        }
+      }
+
+      return { nx, ny, guides: { lines, gaps, angleBadge: null } };
+    }
+
     function updateLayerQuickBar() {
       const bar = document.getElementById('layer-quick-bar');
       if (!bar) return;
       const l = getSelectedLayer();
-      if (!l || state.compareOriginal) { bar.classList.add('hidden'); return; }
+      if (!l || state.compareOriginal) { state.cropLayerId = null; bar.classList.add('hidden'); return; }
+      if (state.cropLayerId && state.cropLayerId !== l.id) state.cropLayerId = null;
       bar.classList.remove('hidden');
       document.getElementById('lqb-name').textContent = l.name || (l.type === 'text' ? 'Texto' : 'Capa');
       document.getElementById('lqb-scale').textContent = l.type === 'text' ? `${Math.round(l.fontSize || 48)}px` : `${Math.round(l.scale || 25)}%`;
       document.getElementById('lqb-rot').textContent = `${Math.round(l.rotation || 0)}°`;
       const isLocked = !!l.locked;
+      const isCropping = state.cropLayerId === l.id && l.type === 'logo' && !isLocked;
       const lockLbl = document.getElementById('lqb-lock-label');
       if (lockLbl) lockLbl.textContent = isLocked ? '🔒 Bloqueada' : '🔓 Fijar';
       const lockBtn = document.getElementById('lqb-lock-btn');
       if (lockBtn) lockBtn.className = 'btn-pill px-2 py-1 text-[11px] border ' + (isLocked ? 'bg-amber-500/20 border-amber-400 text-amber-200 font-bold' : 'bg-[#18223a] border-slate-700 text-slate-200 hover:border-amber-400');
-      document.getElementById('lqb-unlocked-controls')?.classList.toggle('hidden', isLocked);
+      document.getElementById('lqb-crop-btn')?.classList.toggle('hidden', l.type !== 'logo' || isLocked);
+      document.getElementById('lqb-unlocked-controls')?.classList.toggle('hidden', isLocked || isCropping);
       document.getElementById('lqb-locked-banner')?.classList.toggle('hidden', !isLocked);
+      document.getElementById('lqb-crop-banner')?.classList.toggle('hidden', !isCropping);
     }
 
     function nudgeSelectedLayerScale(delta) {
@@ -4108,6 +5031,23 @@
         return;
       }
 
+      // 1b) Interactive Cutout Refine Brush (Borrar / Conservar / Mover con Zoom)
+      if (state.cutoutBrushMode) {
+        if (state.cutoutBrushMode === 'pan') {
+          const dz = document.getElementById('canvas-dropzone');
+          dragInfo = { mode: 'pan', startClientX: e.clientX, startClientY: e.clientY, origScrollL: dz?.scrollLeft || 0, origScrollT: dz?.scrollTop || 0 };
+          studioCanvas.setPointerCapture?.(e.pointerId);
+          return;
+        }
+        const nx = x / studioCanvas.width;
+        const ny = y / studioCanvas.height;
+        pushCutoutMaskSnapshot(p);
+        dragInfo = { mode: 'cutout', brushMode: state.cutoutBrushMode, lastNx: nx, lastNy: ny };
+        studioCanvas.setPointerCapture?.(e.pointerId);
+        paintCutoutSegment(p, nx, ny, nx, ny, state.cutoutBrushMode);
+        return;
+      }
+
       // 2) Privacy Brush mode
       if (state.privacyActive) {
         p.edits.privacyStrokes.push({ x: x / studioCanvas.width, y: y / studioCanvas.height, size: state.privacySize, mode: state.privacyMode });
@@ -4115,6 +5055,46 @@
         studioCanvas.setPointerCapture?.(e.pointerId);
         renderCanvas();
         return;
+      }
+
+      // 2b) Canva-Style 4-Side Crop Handle Dragging when in Crop Mode
+      if (state.cropLayerId && state.selectedLayerId === state.cropLayerId) {
+        const hb = lastHitBoxes.find(b => b.id === state.cropLayerId);
+        const layer = getSelectedLayer();
+        if (hb && layer && layer.type === 'logo' && !layer.locked) {
+          if (!layer.crop) layer.crop = { top: 0, right: 0, bottom: 0, left: 0 };
+          const x1 = hb.ox ?? (hb.cx - hb.hw);
+          const y1 = hb.oy ?? (hb.cy - hb.hh);
+          const x2 = x1 + (hb.visW ?? hb.hw * 2);
+          const y2 = y1 + (hb.visH ?? hb.hh * 2);
+          const midX = (x1 + x2) / 2, midY = (y1 + y2) / 2;
+          const hitTol = Math.max(26, studioCanvas.width * 0.03);
+          const edges = [
+            { edge: 'top', ex: midX, ey: y1 },
+            { edge: 'bottom', ex: midX, ey: y2 },
+            { edge: 'left', ex: x1, ey: midY },
+            { edge: 'right', ex: x2, ey: midY }
+          ];
+          const hitEdge = edges.find(ed => Math.hypot(x - ed.ex, y - ed.ey) <= hitTol);
+          if (hitEdge) {
+            dragInfo = {
+              mode: 'crop',
+              edge: hitEdge.edge,
+              startX: x, startY: y,
+              fullW: hb.fullW || (hb.hw * 2),
+              fullH: hb.fullH || (hb.hh * 2),
+              origCrop: Object.assign({ top: 0, right: 0, bottom: 0, left: 0 }, layer.crop)
+            };
+            studioCanvas.setPointerCapture?.(e.pointerId);
+            return;
+          }
+          // Clicking outside the logo exits Crop Mode cleanly
+          if (Math.abs(x - hb.cx) > (hb.fullW || hb.hw * 2) / 2 + 24 || Math.abs(y - hb.cy) > (hb.fullH || hb.hh * 2) / 2 + 24) {
+            toggleLayerCropMode(false);
+          } else {
+            return;
+          }
+        }
       }
 
       // 3) Check Touch-Friendly Delete (✕), Rotate (↻), and Resize (⤢) Handles of currently selected layer
@@ -4178,6 +5158,23 @@
       if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x, y });
       if (!dragInfo) return;
 
+      if (dragInfo.mode === 'pan') {
+        const dz = document.getElementById('canvas-dropzone');
+        if (dz) {
+          dz.scrollLeft = dragInfo.origScrollL - (e.clientX - dragInfo.startClientX);
+          dz.scrollTop = dragInfo.origScrollT - (e.clientY - dragInfo.startClientY);
+        }
+        return;
+      }
+      if (dragInfo.mode === 'cutout') {
+        const p = getActivePhoto();
+        const nx = x / studioCanvas.width;
+        const ny = y / studioCanvas.height;
+        if (p) paintCutoutSegment(p, dragInfo.lastNx, dragInfo.lastNy, nx, ny, dragInfo.brushMode);
+        dragInfo.lastNx = nx;
+        dragInfo.lastNy = ny;
+        return;
+      }
       if (dragInfo.mode === 'privacy') {
         const p = getActivePhoto();
         if (p) { p.edits.privacyStrokes.push({ x: x / studioCanvas.width, y: y / studioCanvas.height, size: state.privacySize, mode: state.privacyMode }); renderCanvas(); }
@@ -4200,11 +5197,28 @@
         return;
       }
 
+      if (dragInfo.mode === 'crop') {
+        if (!layer.crop) layer.crop = { top: 0, right: 0, bottom: 0, left: 0 };
+        const dx = (x - dragInfo.startX) / Math.max(20, dragInfo.fullW);
+        const dy = (y - dragInfo.startY) / Math.max(20, dragInfo.fullH);
+        const oc = dragInfo.origCrop;
+        if (dragInfo.edge === 'left')   layer.crop.left   = Math.max(0, Math.min(0.88 - oc.right, oc.left + dx));
+        if (dragInfo.edge === 'right')  layer.crop.right  = Math.max(0, Math.min(0.88 - oc.left,  oc.right - dx));
+        if (dragInfo.edge === 'top')    layer.crop.top    = Math.max(0, Math.min(0.88 - oc.bottom, oc.top + dy));
+        if (dragInfo.edge === 'bottom') layer.crop.bottom = Math.max(0, Math.min(0.88 - oc.top,    oc.bottom - dy));
+        renderCanvas();
+        return;
+      }
+
       if (dragInfo.mode === 'rotate') {
         let ang = Math.round((Math.atan2(y - dragInfo.cy, x - dragInfo.cx) * 180) / Math.PI + 90);
         if (ang > 180) ang -= 360;
         if (ang < -180) ang += 360;
-        layer.rotation = Math.abs(ang) < 5 ? 0 : Math.abs(ang - 90) < 5 ? 90 : Math.abs(ang + 90) < 5 ? -90 : ang;
+        for (const snapA of [0, 45, 90, 135, 180, -45, -90, -135, -180]) {
+          if (Math.abs(ang - snapA) < 5) { ang = snapA; break; }
+        }
+        layer.rotation = ang;
+        state.activeGuides = { lines: [], gaps: [], angleBadge: { x: dragInfo.cx, y: Math.max(24, dragInfo.cy - 48), deg: ang } };
         syncRightDockControls(); renderCanvas();
       } else if (dragInfo.mode === 'resize') {
         const ratio = Math.max(0.2, Math.hypot(x - dragInfo.cx, y - dragInfo.cy) / dragInfo.startDist);
@@ -4214,10 +5228,9 @@
       } else if (dragInfo.mode === 'move') {
         let nx = Math.max(0.03, Math.min(0.97, dragInfo.origX + (x - dragInfo.startX) / studioCanvas.width));
         let ny = Math.max(0.03, Math.min(0.97, dragInfo.origY + (y - dragInfo.startY) / studioCanvas.height));
-        state.activeGuides = { x: null, y: null };
-        for (const gx of [0.08, 0.5, 0.92]) { if (Math.abs(nx - gx) < 0.015) { nx = gx; state.activeGuides.x = gx; } }
-        for (const gy of [0.08, 0.5, 0.90]) { if (Math.abs(ny - gy) < 0.015) { ny = gy; state.activeGuides.y = gy; } }
-        layer.x = nx; layer.y = ny;
+        const sg = computeSmartGuides(layer, nx, ny, studioCanvas.width, studioCanvas.height);
+        layer.x = sg.nx; layer.y = sg.ny;
+        state.activeGuides = sg.guides;
         renderCanvas();
       }
     });
@@ -4228,7 +5241,10 @@
         dragInfo = null; pushHistory(); renderCanvas(); return;
       }
       if (dragInfo && activePointers.size === 0) {
-        dragInfo = null; state.activeGuides = { x: null, y: null }; pushHistory(); renderCanvas();
+        const wasCutout = dragInfo.mode === 'cutout';
+        dragInfo = null; state.activeGuides = { lines: [], gaps: [], angleBadge: null };
+        if (wasCutout) { commitCutoutBlob(getActivePhoto()); }
+        pushHistory(); renderCanvas();
       }
     }
     studioCanvas.addEventListener('pointerup', endCanvasPointer);
@@ -4241,9 +5257,12 @@
         document.getElementById('canvas-tools-drawer')?.classList.add('hidden');
         if (state.eyedropperActive) toggleEyedropper();
         if (state.privacyActive) togglePrivacyBrush();
+        if (state.cutoutBrushMode) setCutoutBrushMode(null);
+        if (state.cropLayerId) toggleLayerCropMode(false);
         return;
       }
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveProjectEdits(true); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
       const l = getSelectedLayer(); if (!l) return;
@@ -4259,30 +5278,52 @@
     // =========================================================================
     // 10. EXPORT 1:1, MULTI-FORMAT MAGIC RESIZE ZIP, BATCH & DRIVE UPLOAD
     // =========================================================================
-    function applyDesignToBatch() {
+    function applyDesignToBatch(mode = 'selected') {
       const alb = getActiveAlbum(); const srcPhoto = getActivePhoto();
-      if (!alb || !srcPhoto) return showToast('Selecciona una foto origen', 'err');
-      const targets = getVisibleGalleryPhotos().filter(p => p.checked && p.id !== srcPhoto.id);
-      if (!targets.length) return showToast('Marca al menos otra foto en la galería', 'info');
+      if (!alb || !srcPhoto) return showToast('Selecciona primero una foto origen', 'err');
+      const visible = getVisibleGalleryPhotos();
+      const targets = mode === 'all'
+        ? visible.filter(p => p.id !== srcPhoto.id)
+        : visible.filter(p => p.checked && p.id !== srcPhoto.id);
+      if (!targets.length) {
+        if (mode === 'all') return showToast('No hay otras fotos visibles para aplicar el diseño', 'info');
+        return showToast('Marca primero las fotos destino con el cuadrito ✓ (ej. 5 fotos)', 'info');
+      }
       const snap = JSON.stringify(srcPhoto.edits);
       targets.forEach(t => { t.edits = JSON.parse(snap); });
-      renderLeftGallery(); showToast(`Diseño aplicado a ${targets.length} foto(s)`, 'ok');
+      scheduleProjectAutoSave();
+      renderLeftGallery();
+      const scopeTxt = mode === 'all' ? 'todas las fotos visibles' : 'las fotos seleccionadas';
+      showToast(`Diseño aplicado a ${targets.length} foto(s) (${scopeTxt})`, 'ok');
     }
 
     function resetBatchToOriginal() {
       const alb = getActiveAlbum(); if (!alb) return;
       const targets = alb.photos.filter(p => p.checked);
-      if (!targets.length) return showToast('No hay fotos marcadas para limpiar', 'info');
-      targets.forEach(t => { t.edits = defaultEdits(); });
+      if (!targets.length) return showToast('Marca primero las fotos con ✓ para limpiar sus ediciones', 'info');
+      targets.forEach(t => {
+        clearPhotoCutoutState(t);
+        t.edits = defaultEdits();
+      });
       state.selectedLayerId = null;
+      scheduleProjectAutoSave();
       pushHistory(); renderLeftGallery(); syncRightDockControls(); renderCanvas();
       showToast(`${targets.length} foto(s) restauradas a Original 1:1 (listas para otra versión)`, 'ok');
     }
 
     function triggerDownload(blob, filename) {
-      const url = URL.createObjectURL(blob); const a = document.createElement('a');
-      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      if (!blob) throw new Error('Archivo vacío');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { try { a.remove(); } catch {} }, 1000);
+      // 60s timeout so Android Chrome tablets never abort large HD/ZIP downloads mid-handoff
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 60000);
     }
 
     function buildExportFilename(photo, ext, customSuffix = null) {
@@ -4294,17 +5335,60 @@
       return `${base}_${cleanSuffix}.${ext}`;
     }
 
+    function canvasToBlobSafe(canvas, mime, quality) {
+      return new Promise((resolve, reject) => {
+        try {
+          canvas.toBlob(b => resolve(b), mime, quality);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
     async function renderPhotoBlob(photo, customOpts = {}) {
       const off = document.createElement('canvas');
-      const fmt = customOpts.fmt || document.getElementById('exp-format').value || 'image/jpeg';
-      const qual = Number(document.getElementById('exp-quality').value || 98) / 100;
-      const maxDim = customOpts.maxDim !== undefined ? customOpts.maxDim : Number(document.getElementById('exp-maxdim').value || 0);
+      let fmt = customOpts.fmt || document.getElementById('exp-format')?.value || 'image/jpeg';
+      const qual = customOpts.qual !== undefined ? customOpts.qual : (Number(document.getElementById('exp-quality')?.value || 98) / 100);
+      const maxDim = customOpts.maxDim !== undefined ? customOpts.maxDim : Number(document.getElementById('exp-maxdim')?.value || 0);
       const res = await drawPhotoToCanvas(off, photo, { forExport: true, maxDim, aspectOverride: customOpts.aspectOverride });
-      if (!res) return null;
-      const blob = await new Promise(r => off.toBlob(r, fmt, qual));
+      if (!res) throw new Error('No se pudo obtener el original 1:1 de Drive (verifica tu conexión o vuelve a sincronizar Drive)');
+
+      let blob = null;
+      try {
+        blob = await canvasToBlobSafe(off, fmt, qual);
+      } catch (err) {
+        if (String(err?.name) === 'SecurityError' || /tainted/i.test(String(err?.message))) {
+          throw new Error('La imagen se cargó sin permisos CORS; pulsa Sincronizar Drive para descargar el 1:1 limpio');
+        }
+        throw err;
+      }
+      // Fallback if WebP unsupported or huge canvas exceeded mobile GPU limit
+      if (!blob && fmt !== 'image/jpeg') {
+        fmt = 'image/jpeg';
+        blob = await canvasToBlobSafe(off, 'image/jpeg', Math.min(0.95, qual));
+      }
+      if (!blob && (res.w > 3840 || res.h > 3840)) {
+        const res2 = await drawPhotoToCanvas(off, photo, { forExport: true, maxDim: 3840, aspectOverride: customOpts.aspectOverride });
+        if (res2) blob = await canvasToBlobSafe(off, fmt, Math.min(0.94, qual));
+      }
+      if (!blob) throw new Error('El navegador no pudo generar el archivo (prueba reducir resolución a 2048 px)');
+
       const ext = fmt === 'image/png' ? 'png' : fmt === 'image/webp' ? 'webp' : 'jpg';
       const filename = buildExportFilename(photo, ext, customOpts.suffix !== undefined ? customOpts.suffix : null);
-      return { blob, filename, mimeType: fmt, w: res.w, h: res.h };
+      return { blob, filename, mimeType: fmt, w: off.width, h: off.height };
+    }
+
+    // Apps Script doPost safe renderer: keeps payload under ~6.5 MB binary (~8.7 MB Base64) so Drive uploads never timeout/reject
+    async function renderPhotoForDrive(photo, customOpts = {}) {
+      let out = await renderPhotoBlob(photo, customOpts);
+      const MAX_DRIVE_BYTES = 6.5 * 1024 * 1024;
+      if (out && out.blob && out.blob.size > MAX_DRIVE_BYTES) {
+        out = await renderPhotoBlob(photo, Object.assign({}, customOpts, { fmt: 'image/jpeg', qual: 0.92 }));
+      }
+      if (out && out.blob && out.blob.size > MAX_DRIVE_BYTES) {
+        out = await renderPhotoBlob(photo, Object.assign({}, customOpts, { fmt: 'image/jpeg', qual: 0.86, maxDim: 3200 }));
+      }
+      return out;
     }
 
     async function downloadCurrentPhoto() {
@@ -4345,7 +5429,7 @@
     async function exportBatchZIP() {
       const alb = getActiveAlbum(); if (!alb) return;
       const targets = alb.photos.filter(p => p.checked);
-      if (!targets.length) return showToast('Marca fotos primero', 'err');
+      if (!targets.length) return showToast('Marca primero las fotos con ✓ en la galería izquierda (o pulsa "Todas")', 'err');
       if (typeof JSZip === 'undefined') return showToast('JSZip no disponible', 'err');
       const btn = document.getElementById('btn-export-zip'); btn.disabled = true;
       const suf = (document.getElementById('exp-suffix')?.value || '').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
@@ -4376,9 +5460,20 @@
     }
 
     async function postToDrive(payload) {
-      const res = await fetch(state.driveEndpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      if (!state.driveEndpoint) throw new Error('Configura primero tu enlace de Google Drive (Apps Script)');
+      const res = await fetch(state.driveEndpoint, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const rawText = await res.text();
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      return await res.json();
+      try {
+        return JSON.parse(rawText);
+      } catch {
+        throw new Error('Respuesta no válida de Apps Script (verifica el despliegue de Code.gs o el peso del archivo)');
+      }
     }
     function blobToBase64(blob) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); }); }
 
@@ -4389,9 +5484,9 @@
       const btn = document.getElementById('btn-save-drive'); btn.disabled = true;
       setProgress(true, 'Subiendo a Google Drive...', 30, `Renderizando 1:1: ${p.name}`);
       try {
-        const out = await renderPhotoBlob(p, { suffix: replaceExisting ? '' : undefined });
+        const out = await renderPhotoForDrive(p, { suffix: replaceExisting ? '' : undefined });
         if (!out || !out.blob) throw new Error('Render fallido');
-        setProgress(true, 'Enviando a Drive...', 70, `${folderName} / ${out.filename}`);
+        setProgress(true, 'Enviando a Drive...', 70, `${folderName} / ${out.filename} (${formatFileSize(out.blob.size)})`);
         const b64 = await blobToBase64(out.blob);
         const resp = await postToDrive({ action: 'upload', folderName, fileName: out.filename, mimeType: out.mimeType, dataUrl: b64, replaceExisting });
         if (!resp || resp.ok === false) throw new Error(resp?.error || 'Error Drive');
@@ -4404,23 +5499,29 @@
     async function uploadBatchToDrive() {
       const alb = getActiveAlbum(); if (!alb) return;
       const targets = alb.photos.filter(p => p.checked);
-      if (!targets.length) return showToast('Marca fotos primero', 'err');
+      if (!targets.length) return showToast('Marca primero las fotos con ✓ en la galería izquierda (o pulsa "Todas")', 'err');
       const folderName = document.getElementById('exp-drive-folder').value.trim() || 'Editadas_Studio';
       const replaceExisting = !!document.getElementById('exp-drive-replace')?.checked;
       const btn = document.getElementById('btn-save-batch-drive'); btn.disabled = true;
-      let okCount = 0;
+      let okCount = 0; let firstErr = '';
       try {
         for (let i = 0; i < targets.length; i++) {
           const ph = targets[i];
           setProgress(true, `Subiendo lote a Drive (${i + 1}/${targets.length})`, ((i + 0.5) / targets.length) * 100, `${folderName} / ${ph.name}`);
-          const out = await renderPhotoBlob(ph, { suffix: replaceExisting ? '' : undefined });
-          if (!out || !out.blob) continue;
-          const b64 = await blobToBase64(out.blob);
-          const resp = await postToDrive({ action: 'upload', folderName, fileName: out.filename, mimeType: out.mimeType, dataUrl: b64, replaceExisting });
-          if (resp && resp.ok !== false) okCount++;
+          try {
+            const out = await renderPhotoForDrive(ph, { suffix: replaceExisting ? '' : undefined });
+            if (!out || !out.blob) continue;
+            const b64 = await blobToBase64(out.blob);
+            const resp = await postToDrive({ action: 'upload', folderName, fileName: out.filename, mimeType: out.mimeType, dataUrl: b64, replaceExisting });
+            if (resp && resp.ok !== false) okCount++;
+            else if (!firstErr) firstErr = resp?.error || 'Error Drive';
+          } catch (itemErr) {
+            if (!firstErr) firstErr = `${ph.name}: ${itemErr.message}`;
+          }
         }
-        setProgress(true, '¡Lote guardado en Drive!', 100, `${okCount} de ${targets.length} archivos en ${folderName}`);
-        showToast(`Subidas ${okCount}/${targets.length} fotos a Drive / ${folderName}`, 'ok');
+        setProgress(true, okCount ? '¡Lote guardado en Drive!' : 'No se pudo subir el lote', 100, `${okCount} de ${targets.length} archivos en ${folderName}`);
+        if (okCount === targets.length) showToast(`Subidas ${okCount}/${targets.length} fotos a Drive / ${folderName}`, 'ok');
+        else showToast(`Subidas ${okCount}/${targets.length} fotos.${firstErr ? ' Error: ' + firstErr : ''}`, okCount > 0 ? 'info' : 'err');
       } catch (e) { showToast('Error subiendo lote: ' + e.message, 'err'); }
       finally { btn.disabled = false; setTimeout(() => setProgress(false), 850); }
     }
@@ -4440,7 +5541,7 @@
       state.collagePhotos = alb ? alb.photos.slice(0, 6) : [];
       renderCollageCanvas();
     }
-    async function renderCollageCanvas() {
+    async function renderCollageCanvas(forExport = false) {
       const c = document.getElementById('collage-canvas'); if (!c) return;
       const ctx = c.getContext('2d');
       const W = 1600, H = 1600; c.width = W; c.height = H;
@@ -4468,7 +5569,7 @@
         const ph = state.collagePhotos[i];
         ctx.save(); ctx.beginPath(); roundRect(ctx, rx, ry, rw, rh, 16); ctx.clip();
         if (ph) {
-          const im = await loadImageSafe(ph);
+          const im = await loadImageSafe(ph, !!forExport);
           if (im) {
             const sc = Math.max(rw / im.naturalWidth, rh / im.naturalHeight);
             const dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
@@ -4481,18 +5582,36 @@
       }
     }
     async function sendCollageToEditor() {
-      await renderCollageCanvas();
-      const c = document.getElementById('collage-canvas');
-      const dataUrl = c.toDataURL('image/png');
-      let alb = state.albums.find(a => a.name === 'Collages');
-      if (!alb) { alb = { id: uid('alb'), name: 'Collages', category: 'disenos', source: 'local', photos: [] }; state.albums.unshift(alb); }
-      const ph = { id: uid('col'), name: `Collage_${state.collageLayout}.png`, category: 'disenos', source: 'local', localUrl: dataUrl, checked: true, tag: 'Collage', edits: defaultEdits() };
-      alb.photos.unshift(ph); state.activeAlbumId = alb.id; state.activePhotoId = ph.id;
-      switchMode('editor'); renderAll(); showToast('Collage enviado al Editor Pro', 'ok');
+      setProgress(true, 'Generando Collage 1:1...', 45, 'Cargando originales limpios...');
+      try {
+        await renderCollageCanvas(true);
+        const c = document.getElementById('collage-canvas');
+        const dataUrl = c.toDataURL('image/png');
+        let alb = state.albums.find(a => a.name === 'Collages');
+        if (!alb) { alb = { id: uid('alb'), name: 'Collages', category: 'disenos', source: 'local', photos: [] }; state.albums.unshift(alb); }
+        const ph = { id: uid('col'), name: `Collage_${state.collageLayout}.png`, category: 'disenos', source: 'local', localUrl: dataUrl, checked: false, tag: 'Collage', edits: defaultEdits() };
+        alb.photos.unshift(ph); state.activeAlbumId = alb.id; state.activePhotoId = ph.id;
+        switchMode('editor'); renderAll(); showToast('Collage enviado al Editor Pro', 'ok');
+      } catch (e) {
+        showToast('No se pudo exportar el collage (verifica conexión a Drive): ' + e.message, 'err');
+      } finally {
+        setTimeout(() => setProgress(false), 500);
+      }
     }
     async function downloadCollageHD() {
-      await renderCollageCanvas();
-      document.getElementById('collage-canvas').toBlob(b => { if (b) triggerDownload(b, `Collage_Lideresas_${state.collageLayout}.png`); }, 'image/png');
+      setProgress(true, 'Descargando Collage HD...', 45, 'Preparando PNG 1600×1600...');
+      try {
+        await renderCollageCanvas(true);
+        const c = document.getElementById('collage-canvas');
+        const b = await canvasToBlobSafe(c, 'image/png', 1);
+        if (!b) throw new Error('No se pudo generar el PNG');
+        triggerDownload(b, `Collage_Lideresas_${state.collageLayout}.png`);
+        showToast('Collage HD descargado', 'ok');
+      } catch (e) {
+        showToast('Error descargando collage: ' + e.message, 'err');
+      } finally {
+        setTimeout(() => setProgress(false), 500);
+      }
     }
 
     // =========================================================================
@@ -4520,16 +5639,20 @@
           name: folderName + ' (PC)',
           category: cat,
           source: 'local',
-          photos: fList.map(f => ({
-            id: uid('loc'),
-            name: f.name,
-            category: cat,
-            source: 'local',
-            localUrl: URL.createObjectURL(f),
-            checked: true,
-            tag: 'Local 1:1',
-            edits: defaultEdits()
-          }))
+          photos: fList.map(f => {
+            const phObj = {
+              id: uid('loc'),
+              name: f.name,
+              category: cat,
+              source: 'local',
+              localUrl: URL.createObjectURL(f),
+              checked: false,
+              tag: 'Local 1:1',
+              edits: defaultEdits()
+            };
+            applySavedProjectToPhoto(phObj);
+            return phObj;
+          })
         };
         state.albums.unshift(alb);
         if (!firstAlbId) firstAlbId = alb.id;
@@ -4546,7 +5669,11 @@
       const files = Array.from(e.target.files || []); if (!files.length) return;
       let alb = getActiveAlbum();
       if (!alb) { alb = { id: uid('alb'), name: 'Subidas Locales', category: 'fotos', source: 'local', photos: [] }; state.albums.unshift(alb); state.activeAlbumId = alb.id; }
-      files.forEach(f => alb.photos.unshift({ id: uid('loc'), name: f.name, category: alb.category || 'fotos', source: 'local', localUrl: URL.createObjectURL(f), checked: true, tag: '', edits: defaultEdits() }));
+      files.forEach(f => {
+        const phObj = { id: uid('loc'), name: f.name, category: alb.category || 'fotos', source: 'local', localUrl: URL.createObjectURL(f), checked: false, tag: '', edits: defaultEdits() };
+        applySavedProjectToPhoto(phObj);
+        alb.photos.unshift(phObj);
+      });
       state.activePhotoId = alb.photos[0].id; e.target.value = ''; renderAll(); showToast(`${files.length} imagen(es) agregada(s)`, 'ok');
     }
 
@@ -4719,19 +5846,21 @@
       let uploaded = 0; let heavySkipped = 0;
       for (const f of files) {
         const isImg = String(f.type || '').startsWith('image/');
-        const isHeavy = f.size > 32 * 1024 * 1024;
+        const isHeavy = f.size > 10 * 1024 * 1024;
         if (alsoDrive && isHeavy) {
           heavySkipped++;
-          showToast(`"${f.name}" pesa ${formatFileSize(f.size)} (> 32 MB). Súbelo directo a tu carpeta en Drive con «Subir pesados ↗».`, 'info');
+          showToast(`"${f.name}" pesa ${formatFileSize(f.size)} (> 10 MB). Súbelo directo a tu carpeta en Drive con «Subir pesados ↗».`, 'info');
           continue;
         }
         let driveResp = null;
         if (alsoDrive) {
           setProgress(true, `Subiendo a Drive: ${f.name}`, 45, `${albumName} (${formatFileSize(f.size)})`);
           try {
-            driveResp = await postToDrive({ action: 'upload', folderName: albumName, fileName: f.name, mimeType: f.type || (isImg ? 'image/jpeg' : 'application/octet-stream'), dataUrl: await blobToBase64(f) });
-            if (driveResp && driveResp.folderUrl) alb.folderUrl = driveResp.folderUrl;
-          } catch (err) { showToast(`Error Drive (${f.name}): ${err.message}`, 'err'); }
+            const resp = await postToDrive({ action: 'upload', folderName: albumName, fileName: f.name, mimeType: f.type || (isImg ? 'image/jpeg' : 'application/octet-stream'), dataUrl: await blobToBase64(f) });
+            if (!resp || resp.ok === false) throw new Error(resp?.error || 'Error Drive');
+            driveResp = resp;
+            if (driveResp.folderUrl) alb.folderUrl = driveResp.folderUrl;
+          } catch (err) { driveResp = null; showToast(`Error Drive (${f.name}): ${err.message}`, 'err'); }
         }
         if (isImg) {
           alb.photos.unshift({
@@ -4739,7 +5868,7 @@
             source: driveResp ? 'drive' : 'local', driveId: driveResp?.id, size: f.size,
             localUrl: URL.createObjectURL(f), thumbUrl: driveResp?.thumb || '',
             viewUrl: driveResp?.viewUrl || '', downloadUrl: driveResp?.downloadUrl || '',
-            checked: true, tag, edits: defaultEdits()
+            checked: false, tag, edits: defaultEdits()
           });
         } else {
           const kind = String(f.type || '').startsWith('video/') ? 'video' : String(f.type || '').startsWith('audio/') ? 'audio' : (f.type === 'application/pdf' ? 'pdf' : 'file');
@@ -4899,9 +6028,16 @@
     }
     async function saveCurrentPhotoToDraft() {
       const p = getActivePhoto(); if (!p) return showToast('No hay foto activa', 'err');
-      const off = document.createElement('canvas'); await drawPhotoToCanvas(off, p, { forExport: true, maxDim: 720 });
-      state.drafts.unshift({ id: uid('drf'), title: p.name.replace(/\.[^.]+$/, ''), status: 'borrador', category: p.category || 'fotos', targetDate: '', notes: 'Guardado desde Studio Pro.', image: off.toDataURL('image/jpeg', 0.8), updatedAt: new Date().toLocaleDateString('es-PE') });
-      safeSet(STORE_KEYS.DRAFTS, state.drafts); renderAll(); showToast('Diseño guardado en Borradores', 'ok');
+      try {
+        const off = document.createElement('canvas');
+        const res = await drawPhotoToCanvas(off, p, { forExport: true, maxDim: 720 });
+        if (!res) throw new Error('No se pudo cargar la foto 1:1');
+        const imgData = off.toDataURL('image/jpeg', 0.8);
+        state.drafts.unshift({ id: uid('drf'), title: p.name.replace(/\.[^.]+$/, ''), status: 'borrador', category: p.category || 'fotos', targetDate: '', notes: 'Guardado desde Studio Pro.', image: imgData, updatedAt: new Date().toLocaleDateString('es-PE') });
+        safeSet(STORE_KEYS.DRAFTS, state.drafts); renderAll(); showToast('Diseño guardado en Borradores', 'ok');
+      } catch (e) {
+        showToast('No se pudo guardar en Borradores: ' + e.message, 'err');
+      }
     }
     function renderDrafts() {
       const grid = document.getElementById('drafts-grid'); const q = (document.getElementById('draft-search').value || '').toLowerCase();
@@ -4921,7 +6057,7 @@
       if (d.image) {
         let alb = state.albums.find(a => a.name === 'Borradores');
         if (!alb) { alb = { id: uid('alb'), name: 'Borradores', category: d.category || 'disenos', source: 'local', photos: [] }; state.albums.unshift(alb); }
-        const ph = { id: uid('loc'), name: d.title + '.jpg', category: d.category || 'disenos', source: 'local', localUrl: d.image, checked: true, tag: 'Borrador', edits: defaultEdits() };
+        const ph = { id: uid('loc'), name: d.title + '.jpg', category: d.category || 'disenos', source: 'local', localUrl: d.image, checked: false, tag: 'Borrador', edits: defaultEdits() };
         alb.photos.unshift(ph); state.activeAlbumId = alb.id; state.activePhotoId = ph.id;
       }
       switchMode('editor'); renderAll(); showToast('Borrador cargado en el Editor', 'ok');
@@ -4955,9 +6091,16 @@
       }
       try { if (localStorage.getItem('lideresas_gallery_hidden') === '1' && window.innerWidth > 900) toggleLeftGallery(true); } catch {}
       idbRefreshCachedKeys().then(() => renderLeftGallery());
-      idbLoadCustomLogos();
-      renderAll();
-      syncDrive(false);
+      Promise.all([idbLoadCustomLogos(), idbLoadProjectEdits()]).then(() => {
+        renderAll();
+        syncDrive(false);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden' && _projectDirty) saveProjectEdits(false);
+      });
+      window.addEventListener('pagehide', () => {
+        if (_projectDirty) saveProjectEdits(false);
+      });
     });
   </script>
 </body>
