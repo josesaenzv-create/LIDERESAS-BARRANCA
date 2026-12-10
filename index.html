@@ -61,8 +61,11 @@
       padding: 10px 14px 14px;
     }
     .editor-grid.focus-mode > aside { display: none !important; }
+    .editor-grid.hide-left-gallery { grid-template-columns: minmax(0, 1fr) 372px; }
+    .editor-grid.hide-left-gallery > aside:first-child { display: none !important; }
     @media (max-width: 1240px) {
       .editor-grid { grid-template-columns: 224px minmax(0, 1fr) 296px; gap: 10px; padding: 8px 10px 10px; }
+      .editor-grid.hide-left-gallery { grid-template-columns: minmax(0, 1fr) 296px; }
     }
     @media (max-width: 900px) {
       .editor-grid { grid-template-columns: minmax(0, 1fr) 270px; gap: 8px; padding: 8px; }
@@ -341,8 +344,8 @@
         <div class="border-b border-slate-800/80 shrink-0 bg-[#101729]">
           <div class="px-3 py-2 flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
-              <button onclick="document.getElementById('editor-grid').classList.toggle('show-left-drawer')" title="Mostrar/Ocultar Galería en Tablet" class="lg:hidden btn-pill px-2.5 py-1.5 text-xs bg-[#18223a] border border-violet-500/40 text-violet-200">
-                <i data-lucide="images" class="w-3.5 h-3.5"></i><span>Fotos</span>
+              <button id="btn-toggle-gallery" onclick="toggleLeftGallery()" title="Fijar u ocultar galería izquierda para más espacio de trabajo" class="btn-pill px-2.5 py-1.5 text-xs bg-[#18223a] border border-violet-500/45 text-violet-200 hover:border-violet-400">
+                <i data-lucide="panel-left" class="w-3.5 h-3.5"></i><span id="label-toggle-gallery">Galería</span>
               </button>
               <button id="btn-toggle-canvas-tools" onclick="toggleCanvasToolsDrawer()" title="Desplegar herramientas de encuadre, giro y extras" class="btn-pill px-3 py-1.5 text-xs bg-[#18223a] border border-slate-700 text-slate-100 hover:border-violet-500">
                 <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-violet-400"></i>
@@ -415,25 +418,7 @@
 
           <div id="tool-mode-banner" class="hidden absolute top-4 left-4 px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 text-xs font-extrabold shadow-lg pointer-events-none"></div>
           <div id="compare-badge" class="hidden absolute top-4 right-4 px-3 py-1 rounded-lg bg-amber-500/90 text-slate-950 text-[11px] font-extrabold shadow-lg pointer-events-none">COMPARACIÓN DIVIDIDA</div>
-          <!-- Barra Flotante de Capa Seleccionada (Tamaño, Giro, Orden y Eliminar en 1 toque) -->
-          <div id="layer-quick-bar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 px-2.5 py-1.5 rounded-2xl bg-[#0d1426]/95 border border-violet-500/50 shadow-2xl backdrop-blur-md flex items-center gap-1.5 max-w-[95%] flex-wrap justify-center">
-            <span id="lqb-name" class="text-[11px] font-bold text-violet-200 px-1.5 max-w-[130px] truncate">Capa</span>
-            <div class="h-4 w-px bg-slate-700"></div>
-            <button onclick="nudgeSelectedLayerScale(-5)" title="Achicar capa" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-xs font-extrabold text-white">−</button>
-            <span id="lqb-scale" class="text-[10.5px] font-mono text-slate-300 min-w-[34px] text-center">25%</span>
-            <button onclick="nudgeSelectedLayerScale(5)" title="Agrandar capa" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-xs font-extrabold text-white">+</button>
-            <div class="h-4 w-px bg-slate-700"></div>
-            <button onclick="nudgeSelectedLayerRotate(-15)" title="Girar izquierda 15°" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-xs font-bold text-amber-300">↺</button>
-            <button onclick="nudgeSelectedLayerRotate(0, true)" id="lqb-rot" title="Restablecer giro a 0°" class="text-[10.5px] font-mono text-slate-300 min-w-[32px] text-center hover:text-white">0°</button>
-            <button onclick="nudgeSelectedLayerRotate(15)" title="Girar derecha 15°" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-xs font-bold text-amber-300">↻</button>
-            <div class="h-4 w-px bg-slate-700"></div>
-            <button onclick="moveSelectedLayerOrder(-1)" title="Enviar detrás (ej. sombra detrás de logos)" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-[11px] font-bold text-sky-300">↓ Atrás</button>
-            <button onclick="moveSelectedLayerOrder(1)" title="Traer adelante" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-[11px] font-bold text-sky-300">↑ Adelante</button>
-            <div class="h-4 w-px bg-slate-700"></div>
-            <button onclick="deleteSelectedLayer()" title="Eliminar esta capa (sombra, logo, luz o texto)" class="btn-pill px-2.5 py-1 text-[11px] bg-rose-600 hover:bg-rose-500 text-white font-bold">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Eliminar</span>
-            </button>
-          </div>
+
 
           <div id="canvas-load-pill" class="hidden absolute bottom-4 right-4 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-violet-500/45 text-violet-200 text-xs font-semibold shadow-xl flex items-center gap-2 pointer-events-none">
             <span class="w-3 h-3 rounded-full border-2 border-violet-400 border-t-transparent animate-spin"></span>
@@ -446,6 +431,38 @@
             </div>
             <p id="canvas-placeholder-msg" class="text-sm font-semibold text-slate-300">Selecciona una foto de la galería o suéltala aquí</p>
             <p class="text-xs text-slate-500">Fidelidad 1:1 nativa • Guías magnéticas • Revelado Pro • IA Local</p>
+          </div>
+        </div>
+
+        <!-- Barra Contextual Anclada DEBAJO del Lienzo (estilo Canva — nunca tapa tus logos ni textos) -->
+        <div id="layer-quick-bar" class="hidden px-3 py-1.5 border-t border-violet-500/40 bg-[#0d1426] flex items-center justify-between gap-2 flex-wrap shrink-0">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="lqb-name" class="text-[11px] font-bold text-violet-200 max-w-[130px] truncate">Capa</span>
+            <button id="lqb-lock-btn" onclick="toggleSelectedLayerLock()" title="Bloquear/Desbloquear capa (evita moverla por accidente)" class="btn-pill px-2 py-1 text-[11px] bg-[#18223a] border border-slate-700 text-slate-200 hover:border-amber-400">
+              <span id="lqb-lock-label">🔓 Fijar</span>
+            </button>
+          </div>
+          <div id="lqb-unlocked-controls" class="flex items-center gap-1.5 flex-wrap">
+            <div class="flex items-center gap-0.5 bg-[#090e1a] p-0.5 rounded-lg border border-slate-800">
+              <button onclick="nudgeSelectedLayerScale(-5)" title="Achicar capa" class="px-2 py-0.5 rounded-md bg-[#18223a] hover:bg-slate-700 text-xs font-extrabold text-white">−</button>
+              <span id="lqb-scale" class="text-[10.5px] font-mono text-slate-300 min-w-[34px] text-center">25%</span>
+              <button onclick="nudgeSelectedLayerScale(5)" title="Agrandar capa" class="px-2 py-0.5 rounded-md bg-[#18223a] hover:bg-slate-700 text-xs font-extrabold text-white">+</button>
+            </div>
+            <div class="flex items-center gap-0.5 bg-[#090e1a] p-0.5 rounded-lg border border-slate-800">
+              <button onclick="nudgeSelectedLayerRotate(-15)" title="Girar izquierda 15°" class="px-1.5 py-0.5 rounded-md bg-[#18223a] hover:bg-slate-700 text-xs font-bold text-amber-300">↺</button>
+              <button onclick="nudgeSelectedLayerRotate(0, true)" id="lqb-rot" title="Restablecer giro a 0°" class="text-[10.5px] font-mono text-slate-300 min-w-[30px] text-center hover:text-white">0°</button>
+              <button onclick="nudgeSelectedLayerRotate(15)" title="Girar derecha 15°" class="px-1.5 py-0.5 rounded-md bg-[#18223a] hover:bg-slate-700 text-xs font-bold text-amber-300">↻</button>
+            </div>
+            <button onclick="moveSelectedLayerOrder(-1)" title="Enviar detrás de otra capa" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-[11px] font-bold text-sky-300">↓ Atrás</button>
+            <button onclick="moveSelectedLayerOrder(1)" title="Traer delante de otra capa" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-[11px] font-bold text-sky-300">↑ Adelante</button>
+            <button onclick="duplicateSelectedLayer()" title="Duplicar capa" class="px-2 py-1 rounded-lg bg-[#18223a] hover:bg-slate-700 text-[11px] font-bold text-violet-300">⧉</button>
+            <button onclick="deleteSelectedLayer()" title="Eliminar esta capa" class="btn-pill px-2.5 py-1 text-[11px] bg-rose-600 hover:bg-rose-500 text-white font-bold">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Eliminar</span>
+            </button>
+          </div>
+          <div id="lqb-locked-banner" class="hidden flex items-center gap-2">
+            <span class="text-[11px] font-semibold text-amber-300">🔒 Capa protegida contra toques accidentales</span>
+            <button onclick="toggleSelectedLayerLock()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold">Desbloquear</button>
           </div>
         </div>
 
@@ -487,6 +504,17 @@
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Subir PNG</span>
               </button>
               <input id="custom-logo-input" type="file" accept="image/png,image/webp,image/svg+xml" class="hidden" onchange="handleCustomLogoUpload(event)" />
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#101729] border border-slate-800/90 text-[10.5px]">
+              <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer select-none min-w-0">
+                <input id="chk-logo-sync-drive" type="checkbox" checked class="accent-violet-500 rounded" />
+                <span class="truncate">☁️ Guardar PNG en Drive</span>
+              </label>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="syncDriveCustomLogos(true)" title="Traer PNGs guardados en la carpeta central de Drive" class="px-1.5 py-0.5 rounded-md bg-[#18223a] hover:bg-slate-700 text-sky-300 font-bold">↻ Sync</button>
+                <a id="link-drive-logos-folder" href="https://drive.google.com/drive/folders/12RcGy4m8OPN9HObaw_nVveND9q6b2HME" target="_blank" rel="noopener" title="Abrir carpeta central de Logos en Google Drive" class="px-1.5 py-0.5 rounded-md bg-[#18223a] hover:bg-slate-700 text-emerald-300 font-bold">Drive ↗</a>
+              </div>
             </div>
 
             <details open class="group rounded-2xl bg-[#141c31] border border-slate-800 overflow-hidden">
@@ -1684,6 +1712,7 @@
         btnLabel.textContent = `Drive ✓ (${driveAlbums.length} · ${total})`;
         if (manual) showToast(`Drive sincronizado: ${total} imágenes`, 'ok');
         renderAll();
+        syncDriveCustomLogos(false);
       } catch (err) {
         btnLabel.textContent = 'Reintentar Drive';
         if (manual) showToast('Error conectando a Drive: ' + err.message, 'err');
@@ -1707,6 +1736,7 @@
     // =========================================================================
     const MEDIA_DB_NAME = 'LideresasMediaCacheDB';
     const MEDIA_DB_STORE = 'drive_photos';
+    const CUSTOM_LOGO_STORE = 'custom_logos';
     const MEDIA_DB_MAX_ITEMS = 120;
     const cachedDriveIds = new Set();
     let _mediaDbPromise = null;
@@ -1716,12 +1746,15 @@
       if (typeof indexedDB === 'undefined') return Promise.resolve(null);
       _mediaDbPromise = new Promise(resolve => {
         try {
-          const req = indexedDB.open(MEDIA_DB_NAME, 1);
+          const req = indexedDB.open(MEDIA_DB_NAME, 2);
           req.onupgradeneeded = () => {
             const db = req.result;
             if (!db.objectStoreNames.contains(MEDIA_DB_STORE)) {
               const st = db.createObjectStore(MEDIA_DB_STORE, { keyPath: 'id' });
               st.createIndex('ts', 'ts', { unique: false });
+            }
+            if (!db.objectStoreNames.contains(CUSTOM_LOGO_STORE)) {
+              db.createObjectStore(CUSTOM_LOGO_STORE, { keyPath: 'id' });
             }
           };
           req.onsuccess = () => resolve(req.result);
@@ -1729,6 +1762,59 @@
         } catch { resolve(null); }
       });
       return _mediaDbPromise;
+    }
+
+    async function idbSaveCustomLogo(logoObj) {
+      if (!logoObj || !logoObj.id) return;
+      try { safeSet('lideresas_custom_logos_v1', state.customLogos); } catch {}
+      const db = await openMediaCacheDB();
+      if (!db) return;
+      try {
+        await new Promise(resolve => {
+          const tx = db.transaction(CUSTOM_LOGO_STORE, 'readwrite');
+          tx.objectStore(CUSTOM_LOGO_STORE).put(Object.assign({}, logoObj, { ts: Date.now() }));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch {}
+    }
+
+    async function idbDeleteCustomLogo(id) {
+      try { safeSet('lideresas_custom_logos_v1', state.customLogos); } catch {}
+      const db = await openMediaCacheDB();
+      if (!db) return;
+      try {
+        await new Promise(resolve => {
+          const tx = db.transaction(CUSTOM_LOGO_STORE, 'readwrite');
+          tx.objectStore(CUSTOM_LOGO_STORE).delete(String(id));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch {}
+    }
+
+    async function idbLoadCustomLogos() {
+      let loaded = [];
+      const db = await openMediaCacheDB();
+      if (db) {
+        loaded = await new Promise(resolve => {
+          try {
+            const tx = db.transaction(CUSTOM_LOGO_STORE, 'readonly');
+            const req = tx.objectStore(CUSTOM_LOGO_STORE).getAll();
+            req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+            req.onerror = () => resolve([]);
+          } catch { resolve([]); }
+        });
+      }
+      if (!loaded.length) {
+        const ls = safeGet('lideresas_custom_logos_v1', []);
+        if (Array.isArray(ls) && ls.length) loaded = ls;
+      }
+      if (loaded.length) {
+        loaded.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        state.customLogos = loaded;
+        renderLogosGrid();
+      }
     }
 
     async function idbRefreshCachedKeys() {
@@ -2438,12 +2524,8 @@
       };
       const cfg = presets[kind] || presets['shadow-oval'];
       const layer = Object.assign({ id: uid('fx'), type: 'fx', fxKind: kind, rotation: 0, visible: true }, cfg);
-      // Place shadows behind logos automatically if logos exist!
-      if (kind.startsWith('shadow') || kind === 'glow-white') {
-        p.edits.layers.unshift(layer);
-      } else {
-        p.edits.layers.push(layer);
-      }
+      // Stack new layer on top (true Canva/Photoshop Z-order; user can move ↑ Adelante / ↓ Atrás anytime)
+      p.edits.layers.push(layer);
       state.selectedLayerId = layer.id;
       pushHistory(); renderLeftGallery(); syncRightDockControls(); renderCanvas();
       showToast(`${cfg.name} añadido (puedes moverlo y escalarlo)`, 'ok');
@@ -2487,11 +2569,14 @@
         if (state.logoCat === 'aliados') return c === 'cooperantes' || c.includes('aliad');
         return c.includes('muni');
       });
-      grid.innerHTML = filtered.map(l => `
-        <button onclick="addLogoLayer('${escapeHtml(l.id)}')" class="group p-2 rounded-xl bg-[#151d32] border border-slate-700/70 hover:border-violet-500 text-left transition space-y-1">
+      grid.innerHTML = filtered.map(l => {
+        const isCustom = l.cat === 'custom';
+        return `<div onclick="addLogoLayer('${escapeHtml(l.id)}')" class="relative group p-2 rounded-xl bg-[#151d32] border ${isCustom ? 'border-emerald-500/40' : 'border-slate-700/70'} hover:border-violet-500 text-left transition space-y-1 cursor-pointer">
+          ${isCustom ? `<button type="button" onclick="event.stopPropagation(); deleteCustomLogo('${escapeHtml(l.id)}')" title="Eliminar PNG guardado" class="absolute top-1 right-1 w-5 h-5 rounded-md bg-black/75 border border-white/20 text-slate-300 hover:text-rose-400 flex items-center justify-center text-[11px] font-bold z-10">×</button>` : ''}
           <div class="h-12 rounded-lg checker-bg flex items-center justify-center p-1 overflow-hidden"><img src="${l.src}" alt="${escapeHtml(l.name)}" class="max-h-full max-w-full object-contain group-hover:scale-105 transition" /></div>
-          <div class="text-[10.5px] font-medium text-slate-200 truncate">${escapeHtml(l.name)}</div>
-        </button>`).join('');
+          <div class="text-[10.5px] font-medium text-slate-200 truncate">${isCustom ? (l.driveId ? '☁️ ' : '★ ') : ''}${escapeHtml(l.name)}</div>
+        </div>`;
+      }).join('');
     }
 
     function addLogoLayer(logoId) {
@@ -2505,8 +2590,103 @@
     function handleCustomLogoUpload(e) {
       const f = e.target.files?.[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = () => { const c = { id: uid('clogo'), name: f.name.replace(/\.[^.]+$/, ''), cat: 'custom', src: r.result }; state.customLogos.unshift(c); setLogoCat('lideresas'); addLogoLayer(c.id); showToast('PNG agregado', 'ok'); };
+      r.onload = async () => {
+        const dataUrl = r.result;
+        const cleanName = f.name.replace(/\.[^.]+$/, '');
+        const c = { id: uid('clogo'), name: cleanName, fileName: f.name, mimeType: f.type || 'image/png', cat: 'custom', src: dataUrl, ts: Date.now() };
+        state.customLogos.unshift(c);
+        await idbSaveCustomLogo(c);
+        setLogoCat('lideresas');
+        addLogoLayer(c.id);
+
+        const syncToDrive = document.getElementById('chk-logo-sync-drive')?.checked;
+        if (syncToDrive && state.driveEndpoint) {
+          showToast('PNG guardado localmente • Subiendo a Drive (Logos)...', 'info');
+          try {
+            const resp = await fetch(state.driveEndpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'uploadLogo',
+                fileName: f.name,
+                mimeType: f.type || 'image/png',
+                dataUrl,
+                replaceExisting: true
+              })
+            });
+            const j = await resp.json();
+            if (j && j.ok && j.id) {
+              c.driveId = j.id;
+              await idbSaveCustomLogo(c);
+              renderLogosGrid();
+              showToast('PNG guardado en tu dispositivo y en Drive (Logos) ☁️✓', 'ok');
+            } else {
+              showToast('Guardado en tu dispositivo (actualiza Code.gs para sincronizar a Drive)', 'info');
+            }
+          } catch {
+            showToast('Guardado en tu dispositivo (sin conexión a Drive ahora)', 'info');
+          }
+        } else {
+          showToast('PNG guardado permanentemente en tu dispositivo', 'ok');
+        }
+      };
       r.readAsDataURL(f); e.target.value = '';
+    }
+
+    async function syncDriveCustomLogos(manual = false) {
+      if (!state.driveEndpoint) return;
+      try {
+        const res = await fetch(`${state.driveEndpoint}?action=logos&_t=${Date.now()}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok || !Array.isArray(data.logos)) return;
+        if (data.folderUrl) {
+          const a = document.getElementById('link-drive-logos-folder');
+          if (a) a.href = data.folderUrl;
+        }
+        const existingDriveIds = new Set(state.customLogos.map(x => x.driveId).filter(Boolean));
+        const officialNames = new Set(OFFICIAL_LOGOS.map(x => x.name.toLowerCase()));
+        let added = 0;
+        for (const item of data.logos) {
+          if (existingDriveIds.has(item.id)) continue;
+          const cleanName = String(item.name || 'logo').replace(/\.[^.]+$/, '');
+          if (officialNames.has(cleanName.toLowerCase())) continue;
+          try {
+            const fRes = await fetch(`${state.driveEndpoint}?action=file&id=${encodeURIComponent(item.id)}`);
+            if (!fRes.ok) continue;
+            const fj = await fRes.json();
+            if (fj && fj.ok && fj.dataUrl) {
+              const c = { id: 'dlogo_' + item.id, driveId: item.id, name: cleanName, fileName: item.name, mimeType: item.mimeType || 'image/png', cat: 'custom', src: fj.dataUrl, ts: Date.now() };
+              state.customLogos.unshift(c);
+              await idbSaveCustomLogo(c);
+              added++;
+            }
+          } catch {}
+        }
+        if (added > 0) renderLogosGrid();
+        if (manual) showToast(added > 0 ? `Sincronizados ${added} PNG(s) nuevos desde Drive ☁️` : 'Tus logos PNG ya están al día con Drive ✓', 'ok');
+      } catch {
+        if (manual) showToast('Actualiza Code.gs para habilitar la sincronización de logos con Drive', 'info');
+      }
+    }
+
+    async function deleteCustomLogo(id) {
+      const target = state.customLogos.find(x => x.id === id);
+      state.customLogos = state.customLogos.filter(x => x.id !== id);
+      await idbDeleteCustomLogo(id);
+      renderLogosGrid();
+      if (target && target.driveId && state.driveEndpoint && confirm(`"${target.name}" también está en Google Drive (Logos). ¿Deseas moverlo a la papelera de Drive?`)) {
+        try {
+          await fetch(state.driveEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'deleteLogo', id: target.driveId })
+          });
+          showToast('PNG eliminado de tu dispositivo y enviado a la papelera de Drive', 'ok');
+          return;
+        } catch {}
+      }
+      showToast('PNG eliminado de tu biblioteca local', 'info');
     }
 
     function applyLogoCombo(comboId) {
@@ -2530,7 +2710,7 @@
 
     function autoAlignFooterLogos() {
       const p = getActivePhoto(); if (!p) return;
-      const logos = p.edits.layers.filter(l => l.type === 'logo' && l.visible);
+      const logos = p.edits.layers.filter(l => l.type === 'logo' && l.visible && !l.locked);
       if (!logos.length) return showToast('Agrega al menos un logo para alinear', 'info');
       const step = 0.86 / logos.length;
       logos.forEach((l, i) => { l.x = 0.07 + step * i + step / 2; l.y = 0.90; l.rotation = 0; });
@@ -2771,7 +2951,7 @@
     }
 
     function applyShapeGradientPreset(c1, c2, ang = 45) {
-      const l = getSelectedLayer(); if (!l) return;
+      const l = getSelectedLayer(); if (!l || l.locked) return;
       l.gradEnabled = true;
       l.color = c1;
       l.color2 = c2;
@@ -2804,7 +2984,7 @@
 
     function getSelectedLayer() { const p = getActivePhoto(); return (p && state.selectedLayerId) ? (p.edits.layers.find(l => l.id === state.selectedLayerId) || null) : null; }
     function updateSelectedText(prop, val) {
-      const l = getSelectedLayer(); if (!l || l.type !== 'text') return;
+      const l = getSelectedLayer(); if (!l || l.type !== 'text' || l.locked) return;
       l[prop] = val;
       if (prop === 'fontFamily') ensureGoogleFontLoaded(val);
       if (prop === 'text') l.name = val.split(String.fromCharCode(10))[0].slice(0, 24) || 'Texto';
@@ -2817,13 +2997,13 @@
     }
 
     function toggleSelectedTextBool(prop) {
-      const l = getSelectedLayer(); if (!l || l.type !== 'text') return;
+      const l = getSelectedLayer(); if (!l || l.type !== 'text' || l.locked) return;
       l[prop] = !l[prop];
       pushHistory(); syncRightDockControls(); renderCanvas();
     }
 
     function applyTextGradientPreset(c1, c2, ang = 45) {
-      const l = getSelectedLayer(); if (!l || l.type !== 'text') return;
+      const l = getSelectedLayer(); if (!l || l.type !== 'text' || l.locked) return;
       l.gradEnabled = true; l.color = c1; l.color2 = c2; l.gradAngle = ang;
       pushHistory(); syncRightDockControls(); renderCanvas();
     }
@@ -2973,20 +3153,52 @@
         listEl.innerHTML = '<div class="p-3 rounded-xl bg-[#11192e] border border-dashed border-slate-700 text-center text-xs text-slate-400">Sin capas aún.</div>';
         return;
       }
-      listEl.innerHTML = [...p.edits.layers].reverse().map(l => {
+      const total = p.edits.layers.length;
+      listEl.innerHTML = [...p.edits.layers].reverse().map((l, revIdx) => {
+        const realIdx = total - 1 - revIdx;
         const sel = l.id === state.selectedLayerId;
         const icon = l.type === 'text' ? 'type' : l.type === 'shape' ? 'square' : l.type === 'fx' ? 'sparkles' : 'stamp';
-        return `<div onclick="selectLayer('${l.id}')" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border cursor-pointer ${sel ? 'bg-violet-600/25 border-violet-500 text-white' : 'bg-[#151d32] border-slate-800 text-slate-300'}">
-          <div class="flex items-center gap-2 min-w-0"><i data-lucide="${icon}" class="w-3.5 h-3.5 text-violet-400 shrink-0"></i><span class="text-xs font-medium truncate">${escapeHtml(l.name)}</span></div>
-          <button onclick="event.stopPropagation(); toggleLayerVis('${l.id}')" class="p-1 ${l.visible ? 'text-slate-200' : 'text-slate-600'}"><i data-lucide="${l.visible ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i></button>
+        const isTop = realIdx === total - 1;
+        const isBot = realIdx === 0;
+        return `<div onclick="selectLayer('${l.id}')" class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl border cursor-pointer ${sel ? 'bg-violet-600/25 border-violet-500 text-white' : (l.locked ? 'bg-amber-500/10 border-amber-500/35 text-amber-100' : 'bg-[#151d32] border-slate-800 text-slate-300')}">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <i data-lucide="${icon}" class="w-3.5 h-3.5 ${l.locked ? 'text-amber-400' : 'text-violet-400'} shrink-0"></i>
+            <span class="text-xs font-medium truncate">${escapeHtml(l.name)}</span>
+          </div>
+          <div class="flex items-center gap-0.5 shrink-0">
+            <button onclick="event.stopPropagation(); moveLayerById('${l.id}', 1)" ${isTop ? 'disabled' : ''} title="Subir capa (adelante)" class="px-1.5 py-0.5 rounded bg-black/30 text-[11px] font-bold ${isTop ? 'text-slate-600 cursor-not-allowed' : 'text-sky-300 hover:bg-slate-700'}">↑</button>
+            <button onclick="event.stopPropagation(); moveLayerById('${l.id}', -1)" ${isBot ? 'disabled' : ''} title="Bajar capa (atrás)" class="px-1.5 py-0.5 rounded bg-black/30 text-[11px] font-bold ${isBot ? 'text-slate-600 cursor-not-allowed' : 'text-sky-300 hover:bg-slate-700'}">↓</button>
+            <button onclick="event.stopPropagation(); toggleLayerLock('${l.id}')" title="${l.locked ? 'Desbloquear capa' : 'Bloquear capa'}" class="p-1 rounded ${l.locked ? 'text-amber-400 bg-amber-500/15' : 'text-slate-400 hover:text-amber-300'}"><i data-lucide="${l.locked ? 'lock' : 'unlock'}" class="w-3.5 h-3.5"></i></button>
+            <button onclick="event.stopPropagation(); toggleLayerVis('${l.id}')" title="Mostrar/Ocultar" class="p-1 ${l.visible ? 'text-slate-200' : 'text-slate-600'}"><i data-lucide="${l.visible ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i></button>
+          </div>
         </div>`;
       }).join('');
       if (window.lucide) window.lucide.createIcons({ nodes: [listEl] });
     }
     function selectLayer(id) { state.selectedLayerId = id; syncRightDockControls(); renderCanvas(); }
     function toggleLayerVis(id) { const l = getActivePhoto()?.edits.layers.find(x => x.id === id); if (l) { l.visible = !l.visible; pushHistory(); renderLayersList(); renderCanvas(); } }
+    function toggleLayerLock(id) {
+      const l = getActivePhoto()?.edits.layers.find(x => x.id === id);
+      if (!l) return;
+      l.locked = !l.locked;
+      pushHistory(); syncRightDockControls(); renderCanvas();
+      showToast(l.locked ? `🔒 "${l.name}" bloqueada` : `🔓 "${l.name}" desbloqueada`, 'info');
+    }
+    function toggleSelectedLayerLock() {
+      if (state.selectedLayerId) toggleLayerLock(state.selectedLayerId);
+    }
+    function moveLayerById(id, dir) {
+      const p = getActivePhoto(); if (!p) return;
+      const idx = p.edits.layers.findIndex(l => l.id === id);
+      if (idx === -1) return;
+      const target = idx + dir;
+      if (target < 0 || target >= p.edits.layers.length) return;
+      const [item] = p.edits.layers.splice(idx, 1);
+      p.edits.layers.splice(target, 0, item);
+      pushHistory(); syncRightDockControls(); renderCanvas();
+    }
     function updateSelectedLayerProp(prop, val) {
-      const l = getSelectedLayer(); if (!l) return;
+      const l = getSelectedLayer(); if (!l || l.locked) return;
       if (prop === 'scale' && l.type === 'text') {
         l.fontSize = Math.max(18, Math.min(150, Math.round(val * 1.6)));
         document.getElementById('layer-scale-val').textContent = l.fontSize + 'px';
@@ -3002,7 +3214,7 @@
     }
     function duplicateSelectedLayer() {
       const p = getActivePhoto(); const l = getSelectedLayer(); if (!p || !l) return;
-      const copy = JSON.parse(JSON.stringify(l)); copy.id = uid('lyr'); copy.x = Math.min(0.92, copy.x + 0.04); copy.y = Math.min(0.92, copy.y + 0.04);
+      const copy = JSON.parse(JSON.stringify(l)); copy.id = uid('lyr'); copy.locked = false; copy.x = Math.min(0.92, copy.x + 0.04); copy.y = Math.min(0.92, copy.y + 0.04);
       p.edits.layers.push(copy); state.selectedLayerId = copy.id; pushHistory(); syncRightDockControls(); renderCanvas();
     }
     function moveSelectedLayer(dir) {
@@ -3013,6 +3225,8 @@
     }
     function deleteSelectedLayer() {
       const p = getActivePhoto(); if (!p || !state.selectedLayerId) return;
+      const cur = p.edits.layers.find(l => l.id === state.selectedLayerId);
+      if (cur && cur.locked) return showToast('Capa bloqueada — desbloquéala antes de eliminar', 'info');
       p.edits.layers = p.edits.layers.filter(l => l.id !== state.selectedLayerId); state.selectedLayerId = null;
       pushHistory(); renderLeftGallery(); syncRightDockControls(); renderCanvas();
     }
@@ -3668,7 +3882,23 @@
       // Selection Box + Touch-Friendly Resize, Rotate & Red Delete Handles (preview only)
       if (!opts.forExport && opts.splitComparePct == null && !opts.rawOriginal && state.selectedLayerId) {
         const hb = hitBoxes.find(b => b.id === state.selectedLayerId);
-        if (hb) {
+        const selLayerObj = edits.layers.find(x => x.id === state.selectedLayerId);
+        if (hb && selLayerObj?.locked) {
+          const hs = Math.max(13, Math.round(w * 0.015));
+          const pad = 8;
+          const x1 = hb.cx - hb.hw - pad, y1 = hb.cy - hb.hh - pad;
+          const x2 = hb.cx + hb.hw + pad, y2 = hb.cy + hb.hh + pad;
+          ctx.save();
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = Math.max(2.2, w * 0.0024); ctx.setLineDash([6, 6]);
+          ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = Math.max(2, hs * 0.16);
+          ctx.beginPath(); ctx.arc(x2, y1, hs * 1.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.font = `900 ${Math.round(hs * 1.05)}px sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('🔒', x2, y1 + 0.5);
+          ctx.restore();
+        } else if (hb) {
           const hs = Math.max(13, Math.round(w * 0.015));
           const pad = 8;
           const x1 = hb.cx - hb.hw - pad, y1 = hb.cy - hb.hh - pad;
@@ -3762,6 +3992,24 @@
       if (btn) btn.classList.toggle('border-violet-500', show);
     }
 
+    function toggleLeftGallery(forceHide = null) {
+      const grid = document.getElementById('editor-grid');
+      if (!grid) return;
+      // On narrow screens (<=900px) toggle overlay drawer; on tablet/desktop toggle hide-left-gallery
+      if (window.innerWidth <= 900) {
+        grid.classList.toggle('show-left-drawer');
+        return;
+      }
+      const hidden = forceHide !== null ? !!forceHide : !grid.classList.contains('hide-left-gallery');
+      grid.classList.toggle('hide-left-gallery', hidden);
+      const lbl = document.getElementById('label-toggle-gallery');
+      if (lbl) lbl.textContent = hidden ? 'Mostrar galería' : 'Galería';
+      const btn = document.getElementById('btn-toggle-gallery');
+      if (btn) btn.classList.toggle('bg-violet-600/25', !hidden);
+      try { localStorage.setItem('lideresas_gallery_hidden', hidden ? '1' : '0'); } catch {}
+      setTimeout(() => { if (state.mode === 'editor') renderCanvas(); }, 40);
+    }
+
     function updateLayerQuickBar() {
       const bar = document.getElementById('layer-quick-bar');
       if (!bar) return;
@@ -3771,10 +4019,18 @@
       document.getElementById('lqb-name').textContent = l.name || (l.type === 'text' ? 'Texto' : 'Capa');
       document.getElementById('lqb-scale').textContent = l.type === 'text' ? `${Math.round(l.fontSize || 48)}px` : `${Math.round(l.scale || 25)}%`;
       document.getElementById('lqb-rot').textContent = `${Math.round(l.rotation || 0)}°`;
+      const isLocked = !!l.locked;
+      const lockLbl = document.getElementById('lqb-lock-label');
+      if (lockLbl) lockLbl.textContent = isLocked ? '🔒 Bloqueada' : '🔓 Fijar';
+      const lockBtn = document.getElementById('lqb-lock-btn');
+      if (lockBtn) lockBtn.className = 'btn-pill px-2 py-1 text-[11px] border ' + (isLocked ? 'bg-amber-500/20 border-amber-400 text-amber-200 font-bold' : 'bg-[#18223a] border-slate-700 text-slate-200 hover:border-amber-400');
+      document.getElementById('lqb-unlocked-controls')?.classList.toggle('hidden', isLocked);
+      document.getElementById('lqb-locked-banner')?.classList.toggle('hidden', !isLocked);
     }
 
     function nudgeSelectedLayerScale(delta) {
       const l = getSelectedLayer(); if (!l) return;
+      if (l.locked) return showToast('Capa bloqueada — desbloquéala para cambiar tamaño', 'info');
       if (l.type === 'text') l.fontSize = Math.max(16, Math.min(180, Math.round((l.fontSize || 48) + delta)));
       else l.scale = Math.max(4, Math.min(150, Math.round((l.scale || 25) + delta)));
       pushHistory(); syncRightDockControls(); renderCanvas();
@@ -3782,6 +4038,7 @@
 
     function nudgeSelectedLayerRotate(delta, reset = false) {
       const l = getSelectedLayer(); if (!l) return;
+      if (l.locked) return showToast('Capa bloqueada — desbloquéala para girar', 'info');
       let next = reset ? 0 : Math.round((l.rotation || 0) + delta);
       if (next > 180) next -= 360;
       if (next < -180) next += 360;
@@ -3816,7 +4073,7 @@
       // 0) 2-Finger Touch Pinch-to-Resize & Twist-to-Rotate on selected layer!
       if (activePointers.size === 2 && state.selectedLayerId) {
         const layer = getSelectedLayer();
-        if (layer) {
+        if (layer && !layer.locked) {
           const pts = [...activePointers.values()];
           const dist = Math.max(12, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
           const angle = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x) * 180 / Math.PI;
@@ -3842,7 +4099,7 @@
           document.getElementById('eyedropper-hex').textContent = hex;
           navigator.clipboard?.writeText(hex);
           const l = getSelectedLayer();
-          if (l && (l.type === 'text' || l.type === 'shape' || l.type === 'fx')) { l.color = hex; renderCanvas(); }
+          if (l && !l.locked && (l.type === 'text' || l.type === 'shape' || l.type === 'fx')) { l.color = hex; renderCanvas(); }
           showToast(`Color extraído: ${hex} (copiado)`, 'ok');
         } catch {
           showToast('Espera 1 segundo a que termine de cargar el Original 1:1 para usar Cuentagotas', 'info');
@@ -3864,7 +4121,7 @@
       if (state.selectedLayerId) {
         const hb = lastHitBoxes.find(b => b.id === state.selectedLayerId);
         const layer = getSelectedLayer();
-        if (hb && layer) {
+        if (hb && layer && !layer.locked) {
           const hs = Math.max(13, Math.round(studioCanvas.width * 0.015));
           const hitR = hs * 2.2;
           const pad = 8;
@@ -3893,9 +4150,11 @@
         }
       }
 
-      // 4) Select & Move Layer
+      // 4) Select & Move Layer (skip locked layers so touches pass cleanly through!)
       for (let i = lastHitBoxes.length - 1; i >= 0; i--) {
         const hb = lastHitBoxes[i];
+        const cand = p.edits.layers.find(x => x.id === hb.id);
+        if (cand && cand.locked) continue;
         if (Math.abs(x - hb.cx) <= hb.hw + 16 && Math.abs(y - hb.cy) <= hb.hh + 16) {
           state.selectedLayerId = hb.id;
           const layer = getSelectedLayer();
@@ -3977,7 +4236,9 @@
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        ['modal-new-album', 'modal-draft', 'modal-template', 'modal-drive-settings'].forEach(closeModal);
+        ['modal-new-album', 'modal-new-box', 'modal-media-preview', 'modal-draft', 'modal-template', 'modal-drive-settings'].forEach(closeModal);
+        toggleFontPicker(false);
+        document.getElementById('canvas-tools-drawer')?.classList.add('hidden');
         if (state.eyedropperActive) toggleEyedropper();
         if (state.privacyActive) togglePrivacyBrush();
         return;
@@ -3987,6 +4248,7 @@
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
       const l = getSelectedLayer(); if (!l) return;
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelectedLayer(); return; }
+      if (l.locked) return;
       const step = e.shiftKey ? 0.025 : 0.008;
       if (e.key === 'ArrowLeft')  { e.preventDefault(); l.x -= step; renderCanvas(); }
       if (e.key === 'ArrowRight') { e.preventDefault(); l.x += step; renderCanvas(); }
@@ -4691,7 +4953,9 @@
         state.drafts = [{ id: uid('drf'), title: 'Campaña 8M — Lideresas de Barranca', status: 'idea', category: 'civicas', targetDate: '2026-03-08', notes: 'Usar formato 4:5, Revelado Vívido y Combo Pie Blanco Compacto.', image: '', updatedAt: new Date().toLocaleDateString('es-PE') }];
         safeSet(STORE_KEYS.DRAFTS, state.drafts);
       }
+      try { if (localStorage.getItem('lideresas_gallery_hidden') === '1' && window.innerWidth > 900) toggleLeftGallery(true); } catch {}
       idbRefreshCachedKeys().then(() => renderLeftGallery());
+      idbLoadCustomLogos();
       renderAll();
       syncDrive(false);
     });
